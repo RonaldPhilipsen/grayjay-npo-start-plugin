@@ -3,7 +3,7 @@ import { expect, test } from "vitest"
 
 const config = JSON.parse(readFileSync(new URL("./NpoConfig.json", import.meta.url), "utf-8"))
 
-test("the configuration limits the hosts", () => expect(config.allowUrls).toEqual(["npo.nl", "prod.npoplayer.nl", "cdn.npoplayer.nl"]))
+test("the configuration limits the hosts", () => expect(config.allowUrls).toEqual(["npo.nl", "prod.npoplayer.nl", "cdn.npoplayer.nl", ".npox.nl"]))
 
 test("the login ends at a request that needs a login", () => {
     for (const auth of [config.authentication, config.authenticationDesktop]) {

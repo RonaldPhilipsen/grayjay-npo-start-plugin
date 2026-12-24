@@ -12,7 +12,7 @@
   "scriptPublicKey": "",
   "packages": ["Http"],
   "allowEval": false,
-  "allowUrls": ["npo.nl", "prod.npoplayer.nl", "cdn.npoplayer.nl"],
+  "allowUrls": ["npo.nl", "prod.npoplayer.nl", "cdn.npoplayer.nl", ".npox.nl"],
   "authentication": {
     "loginUrl": "https://npo.nl/start/auth/inloggen?callbackUrl=https%3A%2F%2Fnpo.nl%2Fstart%2Flive%3Fgrayjay%3D1",
     "completionUrl": "https://npo.nl/start/api/domain/user-profiles?*",

@@ -43,6 +43,13 @@ test("a live channel is live", () => {
     expect(value.live).toBe(value.video.videoSources[0])
     expect(stub.requests[0]?.url).toContain("livestream?slug=npo1")
 })
+test("only a protected live channel on Desktop has the chapter that jumps to the live point", () => {
+    type WithChapters = { getContentChapters?: () => unknown[] }
+    const chaptersOf = (url: string) => (contentDetails(url) as unknown as WithChapters).getContentChapters?.()
+    start()
+    expect(chaptersOf("https://npo.nl/start/live/npo1")).toHaveLength(1)
+    expect(chaptersOf(VIDEO)).toBeUndefined()
+})
 test("a Plus programme that NPO refuses names NPO Plus", () => {
     installStub({ routes: { ...streamRoutes({ code: 412, body: "x" }), [domainRoute("program-detail")]: ok(programPlus) } })
     expect(() => contentDetails("https://npo.nl/start/afspelen/secrets-in-amsterdam")).toThrow("needs NPO Plus")

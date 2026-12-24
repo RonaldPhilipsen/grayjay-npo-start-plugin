@@ -29,8 +29,8 @@ function programDetails(slug: string): PlatformVideoDetails {
 
 function liveDetails(slug: string): PlatformVideoDetails {
     const live = domain<Livestream>("livestream", { slug })
-    const { source, subtitles } = playableOf(live.productId, 0, "free", true)
-    return new PlatformVideoDetails({
+    const { source, subtitles, chapters } = playableOf(live.productId, 0, "free", true)
+    const details = new PlatformVideoDetails({
         ...liveFields(live),
         description: "",
         video: new VideoSourceDescriptor([source]),
@@ -38,4 +38,5 @@ function liveDetails(slug: string): PlatformVideoDetails {
         rating: new RatingLikes(0),
         subtitles,
     })
+    return chapters ? Object.assign(details, { getContentChapters: () => chapters }) : details
 }

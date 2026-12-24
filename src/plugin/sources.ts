@@ -6,7 +6,7 @@ import type { Access } from "./mapping.ts"
 
 const STREAM_LINK = "https://prod.npoplayer.nl/stream-link"
 
-export type Playable = { source: DashSource | HLSSource; subtitles: ISubtitleSource[] }
+export type Playable = { source: DashSource | HLSSource; subtitles: ISubtitleSource[]; chapters?: IChapter[] }
 
 type StreamReply = {
     stream?: { streamURL: string; drmType?: string | null; drm?: { licenseUrl?: string | null } | null }
@@ -45,15 +45,46 @@ function streamOf(token: string, profileName: "dash" | "hls", access: Access): S
 
 const isDesktop = (): boolean => (bridge as NpoBridge).buildPlatform !== "android"
 
+/**
+ * Desktop starts live DASH at the oldest point of the window, 3 hours ago for NPO 1.
+ * Grayjay skips this chapter once, and its player does not seek past the live point.
+ * The chapter ends in a year, because Desktop keeps the chapters of a link for as long as it runs.
+ */
+const jumpToLive = (): IChapter => ({
+    name: "Live",
+    type: Type.Chapter.SKIPONCE,
+    timeStart: 0,
+    timeEnd: Math.floor(Date.now() / 1000) + 365 * 24 * 3600,
+})
+
+/**
+ * Desktop 29 removes the XML declaration of a manifest but keeps the comment after it, and then its player cannot read the text.
+ * A byte range that starts at the root element leaves both out.
+ */
+function withReadableManifest(source: DashWidevineSource, url: string): DashWidevineSource {
+    const first = http.GET(url, {}, false).body.indexOf("<MPD")
+    if (first < 0) throw new UnavailableException("NPO Start sent no readable live stream.")
+    const modifyRequest: NpoRequestModifier["modifyRequest"] = (address, headers) => {
+        if (!/\.mpd(\?|$)/.test(address)) return { url: address, headers }
+        return {
+            url: address,
+            headers: { ...headers, Range: `bytes=${first}-`, "Accept-Encoding": "identity" },
+            // The normal client of Desktop always asks for compression, and a part of a compressed text is not readable.
+            options: { impersonateTarget: "chrome136" },
+        }
+    }
+    return Object.assign(source, { getRequestModifier: (): NpoRequestModifier => ({ modifyRequest }) })
+}
+
 export function playableOf(productId: string, duration: number, access: Access, live = false): Playable {
     const token = domain<{ jwt: string }>("player-token", { productId }).jwt
     const { url, licenseUri, subtitles } = streamOf(token, "dash", access)
     const fields = { name: "NPO Start", duration, url }
     if (licenseUri !== null) {
-        // Desktop 29 cannot read the live manifest of NPO. The source stays, so that it works when Grayjay repairs this.
-        if (live && isDesktop()) (bridge as NpoBridge).toast("Grayjay Desktop cannot play this protected live channel yet. It works on Android.")
         const definition: NpoDashWidevineSourceDef = { ...fields, licenseUri }
-        return { source: new DashWidevineSource(definition as IDashWidevineSourceDef), subtitles }
+        const source = new DashWidevineSource(definition as IDashWidevineSourceDef)
+        if (live && isDesktop()) return { source: withReadableManifest(source, url), subtitles, chapters: [jumpToLive()] }
+        return { source, subtitles }
     }
     if (live && isDesktop()) {
         // Desktop starts live DASH at the oldest point of the window. Its HLS player starts at the live point.

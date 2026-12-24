@@ -16,7 +16,7 @@ A title that ends in "(NPO Plus)" needs a subscription.
 
 ## Limits
 
-- Grayjay Desktop 29 cannot play the live channels NPO 1, NPO 2, NPO 3, NPO 1 Extra, NPO 2 Extra and NPO Politiek en Nieuws. The cause is a fault in Grayjay Desktop. These channels play on Android. The regional channels play on both.
+- Grayjay Desktop has no working rewind for the protected live channels (NPO 1, NPO 2, NPO 3, NPO 1 Extra, NPO 2 Extra, NPO Politiek en Nieuws). A click in the progress bar goes to the oldest point, 3 hours back on NPO 1. To go back to the live point, press the right arrow key.
 - Most videos have copy protection (Widevine). The player of Grayjay gets the licence from NPO. The plugin does not remove the protection.
 - The plugin does not send your progress to NPO.
 - A search gives one page of results, with 50 episodes at most.
@@ -134,7 +134,7 @@ The automatic tests do not run the plugin in Grayjay. Before each release, do th
 4. Sign in. Play the same programme.
 5. Search for an episode and for a series. Open the series, load a second page, and subscribe to it.
 6. Open a season playlist. Make sure that it starts with the first episode.
-7. Search for "npo live", and open the channel "NPO Live". Play RTV Noord. Make sure that it starts at the live point. On Android, also play NPO 1.
+7. Search for "npo live", and open the channel "NPO Live". Play RTV Noord and NPO 1. Make sure that each one starts at the live point.
 8. Paste the link of a video of `npo.nl/start` in the search box. Make sure that the video opens.
 9. Restart Grayjay after more than one hour. Make sure that the NPO Plus programme still plays.
 10. Choose Logout. Make sure that a free programme still plays.

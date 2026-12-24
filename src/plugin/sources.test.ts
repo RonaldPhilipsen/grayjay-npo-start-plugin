@@ -1,10 +1,12 @@
-import { expect, test } from "vitest"
-import { fixture, streamRoutes } from "../testing/helpers.ts"
+import { expect, test, vi } from "vitest"
+import { fixture, MANIFEST, ok, streamRoutes } from "../testing/helpers.ts"
 import { installStub } from "../testing/stub.ts"
 import { playableOf } from "./sources.ts"
 
 const start = (platform: "android" | "desktop" = "android") => installStub({ platform, routes: streamRoutes() })
 const refuse = (code: number, body: string) => installStub({ routes: streamRoutes({ code, body }) })
+
+const liveRoutes = (manifest: string) => ({ ...streamRoutes(), "GET /dash.mpd": ok(manifest) })
 
 test("a protected stream uses Widevine", () => {
     start()
@@ -25,13 +27,46 @@ test("an open live channel uses DASH on Android", () => {
     start("android")
     expect(playableOf("LI_1", 0, "free", true).source).toMatchObject({ plugin_type: "DashSource" })
 })
-test("a protected live channel warns on Desktop only", () => {
-    const desktop = start("desktop")
-    expect(playableOf("LI_2", 0, "free", true).source).toBeInstanceOf(DashWidevineSource)
-    expect(desktop.toasts).toEqual(["Grayjay Desktop cannot play this protected live channel yet. It works on Android."])
-    const android = start("android")
-    playableOf("LI_2", 0, "free", true)
-    expect(android.toasts).toEqual([])
+type Modified = { url: string; headers: Record<string, string>; options?: { impersonateTarget?: string } }
+type WithModifier = { url: string; getRequestModifier?: () => { modifyRequest(url: string, headers: Record<string, string>): Modified } }
+/** The source, with the parts that the type package lacks. */
+const sourceOf = (productId: string, live: boolean) => playableOf(productId, 0, "free", live).source as unknown as WithModifier
+
+test("a protected live channel on Desktop jumps once to the live point", () => {
+    vi.useFakeTimers({ now: 1_800_000_000_000 })
+    const stub = start("desktop")
+    const { source, chapters } = playableOf("LI_2", 0, "free", true)
+    vi.useRealTimers()
+    expect(source).toBeInstanceOf(DashWidevineSource)
+    expect(chapters).toEqual([{ name: "Live", type: Type.Chapter.SKIPONCE, timeStart: 0, timeEnd: 1_831_536_000 }])
+    expect(stub.toasts).toEqual([])
+})
+test("Desktop gets the live manifest without the comment before its root element", () => {
+    installStub({ platform: "desktop", routes: liveRoutes(MANIFEST) })
+    const source = sourceOf("LI_2", true)
+    const modifier = source.getRequestModifier?.()
+    const manifest = modifier?.modifyRequest(source.url, { "X-Test": "1" })
+    expect(manifest).toMatchObject({ url: source.url, headers: { "X-Test": "1", "Accept-Encoding": "identity" } })
+    const first = Number(/^bytes=(\d+)-$/.exec(manifest?.headers["Range"] ?? "")?.[1])
+    expect(MANIFEST.slice(first)).toBe('<MPD type="dynamic"></MPD>')
+    // Grayjay's normal client always asks for compression, which breaks a partial reply.
+    expect(manifest?.options?.impersonateTarget).toBe("chrome136")
+    const segment = "https://stream.test/dash/video-1.dash"
+    expect(modifier?.modifyRequest(segment, { "X-Test": "1" })).toEqual({ url: segment, headers: { "X-Test": "1" } })
+})
+test("an unreadable live manifest is an error", () => {
+    installStub({ platform: "desktop", routes: liveRoutes("Forbidden") })
+    expect(() => playableOf("LI_2", 0, "free", true)).toThrow("NPO Start sent no readable live stream.")
+})
+test("a protected live channel on Android, and a protected programme, stay as NPO sends them", () => {
+    start("android")
+    const live = sourceOf("LI_2", true)
+    start("desktop")
+    const programme = sourceOf("KN_1", false)
+    for (const source of [live, programme]) {
+        expect(source.url).toBe("https://stream.test/dash.mpd")
+        expect(source.getRequestModifier).toBeUndefined()
+    }
 })
 test("the login goes only to npo.nl, and the token goes to the stream call", () => {
     const stub = start("desktop")

@@ -41,6 +41,9 @@ export const ok = (body: unknown) => ({ code: 200, body })
 
 type StreamReply = { stream: { streamURL: string } }
 
+/** A live manifest with the comment that NPO puts before the root element. */
+export const MANIFEST = '<?xml version="1.0" encoding="UTF-8"?>\n<!-- Created with Unified Streaming Platform -->\n<MPD type="dynamic"></MPD>'
+
 /** The routes of the token call and the stream call. Products with "LI_1" in their id have no protection. */
 export function streamRoutes(refusal?: { code: number; body: string }): Record<string, Route> {
     let productId = ""
@@ -55,5 +58,6 @@ export function streamRoutes(refusal?: { code: number; body: string }): Record<s
             if ((JSON.parse(body ?? "{}") as { profileName?: string }).profileName === "hls") reply.stream.streamURL = "https://stream.test/live.m3u8"
             return ok(reply)
         },
+        "GET /dash.mpd": ok(MANIFEST),
     }
 }

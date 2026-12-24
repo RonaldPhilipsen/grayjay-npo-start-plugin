@@ -6,3 +6,8 @@ type NpoDashWidevineSourceDef = Omit<IDashWidevineSourceDef, "bearerToken">
 
 /** `bridge` with the parts that the package lacks. */
 type NpoBridge = typeof bridge & { readonly buildPlatform?: string; toast(message: string): void }
+
+/** A request modifier. The package lacks `impersonateTarget`, which makes Grayjay Desktop send the request with libcurl. */
+type NpoRequestModifier = {
+    modifyRequest(url: string, headers: Record<string, string>): { url: string; headers: Record<string, string>; options?: { impersonateTarget: string } }
+}
