@@ -1,0 +1,13 @@
+{
+    "stream": {
+        "streamURL": "https://stream.test/dash.mpd",
+        "streamProfile": "dash",
+        "drmType": "widevine",
+        "drm": { "token": null, "certificateUrl": null, "licenseUrl": "https://stream.test/license", "type": "widevine", "httpHeaders": null },
+        "isLiveStream": false
+    },
+    "assets": {
+        "subtitles": [{ "iso": "nl", "name": "Nederlands", "location": "https://stream.test/nl.vtt", "aiGenerated": false }],
+        "preroll": "https://stream.test/preroll"
+    }
+}

@@ -1,0 +1,84 @@
+{
+    "collectionId": "live-pos2-v0",
+    "displayType": "DEFAULT",
+    "images": [],
+    "items": [
+        {
+            "guid": "1d79c6cf-a321-4e2b-ae13-4fd9bea703e6",
+            "slug": "npo1",
+            "productId": "LI_NL1_4188102",
+            "title": "Openingsshow Top 2000",
+            "itemRecommender": "fallback:A",
+            "images": [
+                {
+                    "guid": "e0d6e371-61cc-4204-9abf-632eba55b905",
+                    "url": "https://assets-start.npo.nl/resources/2026/12/10/89a7296b-a7c2-49f5-88d1-17b187d5c100.jpg",
+                    "description": "top 2000 openingsshow aankondiging nieuw",
+                    "origin": "RESOURCE",
+                    "mimeType": "image/jpeg",
+                    "role": "default"
+                }
+            ],
+            "hasDvr": true,
+            "npoTagRecommendation": {
+                "offer_index": 0,
+                "recommender": "fallback:A",
+                "target_id": "1d79c6cf-a321-4e2b-ae13-4fd9bea703e6"
+            }
+        },
+        {
+            "guid": "e4190d33-24c1-417f-ab2d-e0b22388a716",
+            "slug": "npo1",
+            "productId": "LI_NL1_4188102",
+            "title": "Kersttoespraak koning Willem-Alexander",
+            "itemRecommender": "fallback:A",
+            "images": [
+                {
+                    "guid": "6ac43641-b58c-4349-a3aa-50525c91075d",
+                    "url": "https://assets-start.npo.nl/resources/2026/12/10/83e37bd5-b72b-4d19-b28e-b1ad1d818f35.jpg",
+                    "description": "kersttoespraak aankondiging",
+                    "origin": "RESOURCE",
+                    "mimeType": "image/jpeg",
+                    "role": "default"
+                }
+            ],
+            "hasDvr": true,
+            "npoTagRecommendation": {
+                "offer_index": 1,
+                "recommender": "fallback:A",
+                "target_id": "e4190d33-24c1-417f-ab2d-e0b22388a716"
+            }
+        },
+        {
+            "guid": "ebf6ffc3-6c09-4e8f-816f-d422eded51a0",
+            "slug": "npo1",
+            "productId": "LI_NL1_4188102",
+            "title": "Oudejaarsconference",
+            "itemRecommender": "fallback:A",
+            "images": [
+                {
+                    "guid": "95125248-9ca1-433f-a262-89f20a34fe3b",
+                    "url": "https://assets-start.npo.nl/resources/2026/12/10/d0065153-bea9-47c6-8b36-5985d876b2cb.jpg",
+                    "description": "oudejaarsconference 2026 aankondiging",
+                    "origin": "RESOURCE",
+                    "mimeType": "image/jpeg",
+                    "role": "default"
+                }
+            ],
+            "hasDvr": true,
+            "npoTagRecommendation": {
+                "offer_index": 2,
+                "recommender": "fallback:A",
+                "target_id": "ebf6ffc3-6c09-4e8f-816f-d422eded51a0"
+            }
+        }
+    ],
+    "recommendationContext": {
+        "panel_format": "lane",
+        "panel_id": "live-pos2-v0",
+        "panel_position": null,
+        "total_offers": 3
+    },
+    "title": "Nu en binnenkort live",
+    "type": "LIVESTREAM"
+}

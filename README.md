@@ -82,9 +82,12 @@ A push to the `main` branch starts the workflow `.forgejo/workflows/release.yml`
 1. [semVersie](https://github.com/RonaldPhilipsen/semVersie) reads the titles of the merged pull requests. The titles must use [Conventional Commits](https://www.conventionalcommits.org). A `feat` title gives a new minor version. A `fix` title gives a new patch version. Other types, such as `chore` or `docs`, give no release.
 2. If there is a new version, the workflow builds and signs the plugin files. Grayjay needs a whole number as the version, so the build calculates major × 1000000 + minor × 1000 + patch.
 3. The workflow makes a release with the plugin files and puts them on the branch `release`. The install address points to that branch.
-4. If the variable `PLUGIN_S3_URI` is set, a second job uploads the files to an S3-compatible bucket.
+4. If the variable `PLUGIN_S3_URI` is set, another job uploads the files to an S3-compatible bucket.
+5. If the secret `GH_RELEASE_TOKEN` is set, another job copies the release to the mirror on GitHub. The push mirror of Forgejo copies the branches and the tags.
 
 The workflow needs the secrets `SIGNING_PRIVATE_KEY`, `COSIGN_PRIVATE_KEY` and `COSIGN_PASSWORD`.
+
+The secret `GH_RELEASE_TOKEN` is optional. It is a fine-grained token of GitHub that can write to the contents of the mirror repository.
 
 For the optional upload, set these values too:
 

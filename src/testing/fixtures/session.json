@@ -1,0 +1,19 @@
+{
+    "user": { "name": "Test", "email": "test@example.org", "image": null },
+    "expires": "2027-12-24T11:00:00.000Z",
+    "accountGuid": "account-1",
+    "hasSubscription": true,
+    "npoId": "npo-1",
+    "profile": {
+        "ageRestriction": null,
+        "birthYear": 1980,
+        "color": "orange",
+        "guid": "profile-1",
+        "isChild": false,
+        "name": "Test",
+        "targetGroup": "adults",
+        "type": "adult",
+        "useParentalControlKey": false
+    },
+    "tokenExpiresAt": 1798116000
+}

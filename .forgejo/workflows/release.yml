@@ -1,0 +1,313 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+# One release run at a time, in push order. A newer push waits and does not cancel a run that is publishing.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  # semVersie reads the conventional titles of the pull requests that were merged since the last
+  # version tag. A feat gives a minor version, a fix a patch version. Other types give no release.
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.semversie.outputs.release }}
+      tag: ${{ steps.semversie.outputs.tag }}
+      version: ${{ steps.semversie.outputs.version }}
+      notes: ${{ steps.semversie.outputs.release-notes }}
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Calculate the version
+        id: semversie
+        uses: RonaldPhilipsen/semVersie@d9fb879058f41166c1b18f7974eaed5620dd596b # v2.3.6
+
+  release:
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
+      VERSION: ${{ needs.version.outputs.version }}
+      # renovate: datasource=github-releases depName=sigstore/cosign
+      COSIGN_VERSION: "3.0.5"
+      # The sha256 of each cosign download, from cosign_checksums.txt of the same release. Renovate
+      # does not change these: after a version change, copy the new values from that file.
+      COSIGN_SHA256_AMD64: db15cc99e6e4837daabab023742aaddc3841ce57f193d11b7c3e06c8003642b2
+      COSIGN_SHA256_ARM64: d098f3168ae4b3aa70b4ca78947329b953272b487727d1722cb3cb098a1a20ab
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4.4.0
+        with:
+          # The later git commands pass the token themselves.
+          persist-credentials: false
+
+      # mise installs Node.js, aube, oxlint, and oxfmt in the versions that mise.toml names.
+      - name: Set up the tools
+        uses: https://github.com/jdx/mise-action@v5.7.0
+
+      # The jobs run without root, so the step cannot install tools. The job image must have them.
+      - name: Make sure that jq and openssl exist
+        run: |
+          for tool in jq openssl; do
+            command -v "$tool" >/dev/null 2>&1 || { echo "The job image has no $tool. Use an image that has it."; exit 1; }
+          done
+
+      - name: Use https for the type package
+        run: git config --global url."https://gitlab.com/".insteadOf "ssh://git@gitlab.com/"
+
+      - name: Install dependencies
+        run: aube ci
+
+      # The build turns RELEASE_VERSION into the whole number that Grayjay needs, for example 0.1.0 into 1000.
+      - name: Build
+        env:
+          RELEASE_VERSION: ${{ env.VERSION }}
+        run: |
+          aube run build
+          # The script has a name per version, for example NpoScript-5002.js.
+          echo "SCRIPT=$(cat build/SCRIPT_NAME)" >> "$GITHUB_ENV"
+
+      - name: Sign
+        env:
+          SIGNING_PRIVATE_KEY: ${{ secrets.SIGNING_PRIVATE_KEY }}
+        run: sh sign.sh "build/$SCRIPT" build/NpoConfig.json
+
+      # The job does not run as root, so cosign goes into the home folder. The download must have the
+      # pinned sha256, or the step stops.
+      - name: Install cosign
+        run: |
+          case "$(uname -m)" in
+            x86_64) BIN=cosign-linux-amd64 SUM=$COSIGN_SHA256_AMD64 ;;
+            aarch64) BIN=cosign-linux-arm64 SUM=$COSIGN_SHA256_ARM64 ;;
+            *) echo "No cosign build for $(uname -m)"; exit 1 ;;
+          esac
+          BASE="https://github.com/sigstore/cosign/releases/download/v${COSIGN_VERSION}"
+          cd "$RUNNER_TEMP"
+          curl -fsSL --max-time 300 -o "$BIN" "$BASE/$BIN"
+          echo "$SUM  $BIN" | sha256sum -c -
+          mkdir -p "$HOME/.local/bin"
+          install -m 0755 "$BIN" "$HOME/.local/bin/cosign"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/cosign" version
+
+      # The plugin gets a SHA256SUMS file, its cosign bundle and the public key. Users check a file with:
+      # cosign verify-blob --key cosign.pub --bundle SHA256SUMS.cosign.bundle SHA256SUMS && sha256sum -c SHA256SUMS
+      - name: Sign the plugin files with cosign
+        env:
+          COSIGN_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+        run: |
+          cosign public-key --key env://COSIGN_KEY > "$RUNNER_TEMP/cosign.pub"
+          if [ -f cosign.pub ] && ! cmp -s cosign.pub "$RUNNER_TEMP/cosign.pub"; then
+            echo "The secret COSIGN_PRIVATE_KEY does not match cosign.pub in the repository."
+            exit 1
+          fi
+          sign_folder() {
+            (
+              cd "$1"
+              cosign sign-blob --yes --key env://COSIGN_KEY --bundle SHA256SUMS.cosign.bundle SHA256SUMS
+              cp "$RUNNER_TEMP/cosign.pub" cosign.pub
+              cosign verify-blob --key cosign.pub --bundle SHA256SUMS.cosign.bundle SHA256SUMS
+            )
+          }
+          (cd build && sha256sum NpoConfig.json "$SCRIPT" NpoIcon.png > SHA256SUMS)
+          sign_folder build
+
+      # The release comes first: its tag reserves the version, so that a failed step later cannot
+      # leave this version to another commit. A second run for the same commit uses the same release.
+      - name: Create the release
+        env:
+          TOKEN: ${{ github.token }}
+          NOTES: ${{ needs.version.outputs.notes }}
+        run: |
+          API="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY"
+          AUTH="Authorization: token $TOKEN"
+          CODE=$(curl -sS --max-time 60 -o "$RUNNER_TEMP/release.json" -w '%{http_code}' -H "$AUTH" "$API/releases/tags/$TAG")
+          if [ "$CODE" = 200 ]; then
+            # The tag endpoint gives the commit, also for an annotated tag.
+            SHA=$(curl -fsS --max-time 60 -H "$AUTH" "$API/tags/$TAG" | jq -r '.commit.sha')
+            if [ "$SHA" != "$GITHUB_SHA" ]; then
+              echo "$TAG already belongs to another commit. Stop, so that this version keeps its content."
+              exit 1
+            fi
+            echo "$TAG already exists for this commit. Use that release."
+          elif [ "$CODE" = 404 ]; then
+            BODY=$(jq -n --arg tag "$TAG" --arg sha "$GITHUB_SHA" --arg notes "$NOTES" \
+              '{tag_name: $tag, target_commitish: $sha, name: $tag, body: $notes}')
+            curl -fsS --max-time 60 -o "$RUNNER_TEMP/release.json" -X POST -H "$AUTH" -H "Content-Type: application/json" \
+              -d "$BODY" "$API/releases"
+          else
+            echo "Cannot read the release $TAG (HTTP $CODE)."
+            exit 1
+          fi
+          ID=$(jq -r '.id' "$RUNNER_TEMP/release.json")
+          for f in NpoConfig.json "$SCRIPT" NpoIcon.png SHA256SUMS SHA256SUMS.cosign.bundle cosign.pub; do
+            if jq -e --arg f "$f" 'any(.assets[]?; .name == $f)' "$RUNNER_TEMP/release.json" >/dev/null; then
+              echo "The release already has $f."
+              continue
+            fi
+            curl -fsS --max-time 300 -o /dev/null -X POST -H "$AUTH" -F "attachment=@build/$f" "$API/releases/$ID/assets?name=$f"
+          done
+          echo "Released $TAG."
+
+      - name: Publish to the release branch
+        env:
+          TOKEN: ${{ github.token }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}.git
+        run: |
+          AUTH="Authorization: Basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w 0)"
+          mkdir "$RUNNER_TEMP/release"
+          cp build/NpoConfig.json "build/$SCRIPT" build/NpoIcon.png \
+            build/SHA256SUMS build/SHA256SUMS.cosign.bundle build/cosign.pub "$RUNNER_TEMP/release/"
+          cd "$RUNNER_TEMP/release"
+          git init --quiet --initial-branch=release
+          git config user.name "release-bot"
+          git config user.email "release-bot@users.noreply.invalid"
+          git add .
+          git commit --quiet -m "chore(release): $TAG"
+          git -c "http.extraheader=$AUTH" push --quiet --force "$REPO_URL" release:release
+
+      - name: Keep the plugin files as an artifact
+        uses: actions/upload-artifact@v3.2.1
+        with:
+          name: plugin
+          path: |
+            build/NpoConfig.json
+            build/NpoScript-*.js
+            build/NpoIcon.png
+            build/SHA256SUMS
+            build/SHA256SUMS.cosign.bundle
+            build/cosign.pub
+
+  # The push mirror copies the branches and the tags to GitHub, but not the releases. This job copies
+  # the release. Without the secret GH_RELEASE_TOKEN, GitHub gets no release.
+  github:
+    needs: [version, release]
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
+    steps:
+      - name: Get the plugin files
+        uses: actions/download-artifact@v3.0.2
+        with:
+          name: plugin
+          path: plugin
+
+      - name: Copy the release to GitHub
+        env:
+          GH_RELEASE_TOKEN: ${{ secrets.GH_RELEASE_TOKEN }}
+          NOTES: ${{ needs.version.outputs.notes }}
+        run: |
+          set -euo pipefail
+          if [ -z "$GH_RELEASE_TOKEN" ]; then
+            echo "::warning::GH_RELEASE_TOKEN is not set, so GitHub does not get this release"
+            exit 0
+          fi
+          API="https://api.github.com/repos/RonaldPhilipsen/${GITHUB_REPOSITORY#*/}"
+          gh_api() {
+            curl -sS --max-time 300 -H "Authorization: Bearer $GH_RELEASE_TOKEN" -H "Accept: application/vnd.github+json" "$@"
+          }
+          # Without the tag, GitHub would make it on the wrong commit.
+          SHA=""
+          for _ in $(seq 60); do
+            SHA=$(gh_api "$API/commits/$TAG" | jq -r '.sha // empty')
+            [ -z "$SHA" ] || break
+            echo "Waiting for the push mirror to copy $TAG"
+            sleep 10
+          done
+          if [ "$SHA" != "$GITHUB_SHA" ]; then
+            echo "$TAG on GitHub is '$SHA', expected '$GITHUB_SHA'."
+            exit 1
+          fi
+          # A second run uses the release of the first run and adds only the files that it does not have.
+          CODE=$(gh_api -o release.json -w '%{http_code}' "$API/releases/tags/$TAG")
+          if [ "$CODE" = 404 ]; then
+            jq -n '{tag_name: env.TAG, name: env.TAG, body: env.NOTES}' |
+              gh_api --fail-with-body -o release.json --data @- "$API/releases"
+          elif [ "$CODE" != 200 ]; then
+            echo "Cannot read the release $TAG on GitHub (HTTP $CODE)."
+            exit 1
+          fi
+          UPLOAD=$(jq -r '.upload_url | sub("{.*"; "")' release.json)
+          for file in plugin/*; do
+            name=$(basename "$file")
+            if jq -e --arg f "$name" 'any(.assets[]?; .name == $f)' release.json >/dev/null; then
+              echo "The release already has $name."
+              continue
+            fi
+            gh_api --fail-with-body -o /dev/null -H "Content-Type: application/octet-stream" --data-binary "@$file" "$UPLOAD?name=$name"
+          done
+          echo "Copied $TAG to GitHub."
+
+  # Uploads the plugin files to an S3 bucket, so that users need no access to the git
+  # repository. The job runs only if the variable PLUGIN_S3_URI is set. It needs a runner with the label
+  # site-runner that can reach the S3 server. curl signs the requests itself (--aws-sigv4), so the job
+  # downloads no S3 tool.
+  upload:
+    needs: release
+    if: vars.PLUGIN_S3_URI != ''
+    runs-on: site-runner
+    env:
+      # The S3 server may need some region name. Set the S3_REGION variable to change it.
+      S3_REGION: ${{ vars.S3_REGION || 'us-east-1' }}
+      S3_ENDPOINT: ${{ vars.S3_ENDPOINT }}
+      PLUGIN_S3_URI: ${{ vars.PLUGIN_S3_URI }}
+    steps:
+      - name: Get the plugin files
+        uses: actions/download-artifact@v3.0.2
+        with:
+          name: plugin
+          path: plugin
+
+      # The jobs run without root, so the step cannot install tools. The job image must have them.
+      - name: Make sure that curl exists and that the S3 settings are valid
+        run: |
+          command -v curl >/dev/null 2>&1 || { echo "The job image has no curl. Use an image that has it."; exit 1; }
+          [ -n "$S3_ENDPOINT" ] || { echo "Set the variable S3_ENDPOINT, for example https://s3.example.org"; exit 1; }
+          # A URI names a bucket and a folder, or the bucket root with a slash: my-bucket/ or my-bucket/plugin/
+          case "$PLUGIN_S3_URI" in
+            ?*/*) ;;
+            *) echo "PLUGIN_S3_URI must name a bucket and end in a slash, for example my-bucket/ or my-bucket/plugin/"; exit 1 ;;
+          esac
+
+      # No delete: a wrong value must not remove other files of the bucket. Only this step gets the S3 secrets.
+      - name: Upload the plugin files
+        env:
+          # The credentials come from the repository secrets. Never print them.
+          S3_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
+          S3_SECRET: ${{ secrets.S3_SECRET_ACCESS_KEY }}
+        run: |
+          # Uploads one file. The key and the secret go to curl through a config file on stdin,
+          # so that they never appear in the list of processes.
+          s3_put() {
+            case "$1" in
+              *.html) type="text/html; charset=utf-8" ;;
+              *.js) type="application/javascript" ;;
+              *.json | *.bundle) type="application/json" ;;
+              *.png) type="image/png" ;;
+              *) type="text/plain; charset=utf-8" ;;
+            esac
+            printf 'user = "%s:%s"\n' "$S3_KEY_ID" "$S3_SECRET" | curl -fsS --max-time 300 --config - \
+              --aws-sigv4 "aws:amz:$S3_REGION:s3" \
+              -H "Content-Type: $type" -H "Cache-Control: no-cache" \
+              --upload-file "$1" "${S3_ENDPOINT%/}/$2" -o /dev/null
+            echo "Uploaded $2"
+          }
+
+          # The script goes first and the configuration last, so that the configuration never names a missing script.
+          DEST="${PLUGIN_S3_URI%/}"
+          cd plugin
+          SCRIPT=$(ls NpoScript-*.js)
+          for f in "$SCRIPT" NpoIcon.png cosign.pub SHA256SUMS SHA256SUMS.cosign.bundle NpoConfig.json; do
+            s3_put "$f" "$DEST/$f"
+          done

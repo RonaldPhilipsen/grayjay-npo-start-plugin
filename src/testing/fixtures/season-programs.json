@@ -1,0 +1,236 @@
+[
+    {
+        "guid": "610f9d5d-8ee5-4451-a4ce-1e6b53a4e3b1",
+        "title": "Aan de top van de misdaad/Het uur van de waarheid",
+        "slug": "aan-de-top-van-de-misdaad-het-uur-van-de-waarheid",
+        "productId": "KN_1692070",
+        "programKey": "4",
+        "synopsis": {
+            "brief": "Nadat haar echtgenoot Frans wordt geliquideerd, vecht Carmen, dochter van een drugshandelaar, zich naar de top van het misdaadsyndicaat.",
+            "short": "Nu ze Steven Breusink definitief aan de kant heeft gezet, heeft Carmen als enige de leiding over de Winkel. * Na de dood van Marleen is de familie in rouw gedompeld.",
+            "long": "Nu ze Steven Breusink definitief aan de kant heeft gezet, heeft Carmen als enige de leiding over de Winkel. Leeflang zit haar echter 24/7 op haar nek en als ze opnieuw door Schiller onder druk wordt gezet om een transport voor hem te organiseren ziet Carmen maar één enkele uitweg voor haar en de kinderen. * Na de dood van Marleen is de familie in rouw gedompeld. Irwan krijgt verlof uit de bajes en zweert wraak. Johan houdt Carmen verantwoordelijk voor de dood van Marleen en wil de hele familie weghouden op de begrafenis. Natalie probeert hem op andere gedachten te brengen."
+        },
+        "durationInSeconds": 5852,
+        "publishedDateTime": 1501885200,
+        "isRepeat": null,
+        "isLive": null,
+        "images": [
+            {
+                "guid": "a9b8803b-4e02-4365-8e61-67ba6c24df84",
+                "url": "https://assets-start.npo.nl/resources/2023/07/01/8d936e73-8f43-4b3b-96a6-9815e595cb80.jpg",
+                "description": "PENOZA",
+                "origin": "RESOURCE",
+                "mimeType": "image/jpeg",
+                "role": "default"
+            }
+        ],
+        "broadcasters": [
+            {
+                "guid": "bdc44f09-8c28-4d76-ba8c-5342095fc6dc",
+                "name": "KRO-NCRV"
+            }
+        ],
+        "genres": [
+            {
+                "guid": "af149a31-5200-4041-9ae5-163283d0dc9a",
+                "name": "Serie",
+                "type": "primary",
+                "secondaries": [
+                    {
+                        "guid": "a36d1fda-4007-48a6-99ea-343d0885a67b",
+                        "name": "Drama",
+                        "type": "secondary"
+                    }
+                ]
+            }
+        ],
+        "contentClassification": {
+            "ageRestriction": "12",
+            "warnings": [
+                "NICAM_WARNING_VIOLENCE",
+                "NICAM_WARNING_FEAR",
+                "NICAM_WARNING_PROFANITY"
+            ]
+        },
+        "season": {
+            "guid": "fbaee230-016b-42ea-b7ba-fe3d010c51e1",
+            "slug": "seizoen-1",
+            "seasonKey": "1"
+        },
+        "series": {
+            "guid": "9585447f-af0f-4b80-b39c-c4940e87091d",
+            "slug": "penoza",
+            "title": "PENOZA",
+            "type": "timeless_series"
+        },
+        "restrictions": [
+            {
+                "available": {
+                    "from": 1785430800,
+                    "till": 2008706400
+                },
+                "isStreamReady": true,
+                "isDownloadable": false,
+                "subscriptionType": "premium",
+                "region": "NLALL"
+            }
+        ],
+        "firstBroadcastDate": 1501885200
+    },
+    {
+        "guid": "52371916-a924-40fc-beca-7aa6373d80e9",
+        "title": "Onderling wantrouwen/Geen weg terug",
+        "slug": "onderling-wantrouwen-geen-weg-terug",
+        "productId": "KN_1692069",
+        "programKey": "3",
+        "synopsis": {
+            "brief": "Nadat haar echtgenoot Frans wordt geliquideerd, vecht Carmen, dochter van een drugshandelaar, zich naar de top van het misdaadsyndicaat.",
+            "short": "Carmen heeft afgesproken eenmaal een transport voor Schiller te organiseren. Ze heeft Steven nodig om de lijn via de haven operationeel te krijgen. * Irwan wordt in de bajes verhoort door Leeflang.",
+            "long": "Carmen heeft afgesproken eenmaal een transport voor Schiller te organiseren. Ze heeft Steven nodig om de lijn via de haven operationeel te krijgen. Als hun 'mol' in de Rotterdamse haven wegvalt lijkt alles te mislukken. * Irwan wordt in de bajes verhoort door Leeflang. De rechercheur zet hem onder druk door foto's van Carmen en Schiller te tonen, zodat Irwan zich afvraagt of hij zijn zus nog wel kan vertrouwen. Als Natalie van huis is weggelopen wil Carmen het transport van Schiller afblazen."
+        },
+        "durationInSeconds": 5824,
+        "publishedDateTime": 1501795200,
+        "isRepeat": null,
+        "isLive": null,
+        "images": [
+            {
+                "guid": "24efd0f3-3de4-460a-9b93-30ee38d0ebf3",
+                "url": "https://assets-start.npo.nl/resources/2023/07/01/d5e1da9b-3c1f-4460-8ec1-3d12f9963ab4.jpg",
+                "description": "PENOZA",
+                "origin": "RESOURCE",
+                "mimeType": "image/jpeg",
+                "role": "default"
+            }
+        ],
+        "broadcasters": [
+            {
+                "guid": "bdc44f09-8c28-4d76-ba8c-5342095fc6dc",
+                "name": "KRO-NCRV"
+            }
+        ],
+        "genres": [
+            {
+                "guid": "af149a31-5200-4041-9ae5-163283d0dc9a",
+                "name": "Serie",
+                "type": "primary",
+                "secondaries": [
+                    {
+                        "guid": "a36d1fda-4007-48a6-99ea-343d0885a67b",
+                        "name": "Drama",
+                        "type": "secondary"
+                    }
+                ]
+            }
+        ],
+        "contentClassification": {
+            "ageRestriction": "12",
+            "warnings": [
+                "NICAM_WARNING_VIOLENCE",
+                "NICAM_WARNING_FEAR",
+                "NICAM_WARNING_PROFANITY"
+            ]
+        },
+        "season": {
+            "guid": "fbaee230-016b-42ea-b7ba-fe3d010c51e1",
+            "slug": "seizoen-1",
+            "seasonKey": "1"
+        },
+        "series": {
+            "guid": "9585447f-af0f-4b80-b39c-c4940e87091d",
+            "slug": "penoza",
+            "title": "PENOZA",
+            "type": "timeless_series"
+        },
+        "restrictions": [
+            {
+                "available": {
+                    "from": 1785430800,
+                    "till": 2008706400
+                },
+                "isStreamReady": true,
+                "isDownloadable": false,
+                "subscriptionType": "premium",
+                "region": "NLALL"
+            }
+        ],
+        "firstBroadcastDate": 1501795200
+    },
+    {
+        "guid": "b909d76c-f4e0-4295-8a4e-d37c2215627d",
+        "title": "Onder druk gezet/Confrontaties",
+        "slug": "onder-druk-gezet-confrontaties",
+        "productId": "KN_1692068",
+        "programKey": "2",
+        "synopsis": {
+            "brief": "Nadat haar echtgenoot Frans wordt geliquideerd, vecht Carmen, dochter van een drugshandelaar, zich naar de top van het misdaadsyndicaat.",
+            "short": "Carmen brengt een bezoek aan de gevangenis waar haar broer Irwan vastzit. * Luther trekt zich het lot aan van Boris en geeft de jongen een les zelfverdediging om hem weerbaarder te maken.",
+            "long": "Carmen brengt een bezoek aan de gevangenis waar haar broer Irwan vastzit. Ze hoopt antwoorden te krijgen op de vraag wie achter de moord op Frans kan zitten. Irwan vermoedt dat Christian Schiller ermee te maken heeft, en waarschuwt Carmen dat ze moet oppassen. * Terwijl Carmen de confrontatie aangaat met Christian Schiller om een einde te maken aan de afpersing, moet Luther de kinderen bewaken. Hij trekt zich het lot aan van Boris en geeft de jongen een les zelfverdediging om hem weerbaarder te maken. Ondertussen wordt Lucien door Jip uitgedaagd om met pillen te experimenteren."
+        },
+        "durationInSeconds": 5793,
+        "publishedDateTime": 1501709700,
+        "isRepeat": null,
+        "isLive": null,
+        "images": [
+            {
+                "guid": "9408a810-d5aa-4d0c-b0ea-ee39dd7729dc",
+                "url": "https://assets-start.npo.nl/resources/2023/07/01/9e58465d-3928-4e46-8932-61916d54d3d5.jpg",
+                "description": "PENOZA",
+                "origin": "RESOURCE",
+                "mimeType": "image/jpeg",
+                "role": "default"
+            }
+        ],
+        "broadcasters": [
+            {
+                "guid": "bdc44f09-8c28-4d76-ba8c-5342095fc6dc",
+                "name": "KRO-NCRV"
+            }
+        ],
+        "genres": [
+            {
+                "guid": "af149a31-5200-4041-9ae5-163283d0dc9a",
+                "name": "Serie",
+                "type": "primary",
+                "secondaries": [
+                    {
+                        "guid": "a36d1fda-4007-48a6-99ea-343d0885a67b",
+                        "name": "Drama",
+                        "type": "secondary"
+                    }
+                ]
+            }
+        ],
+        "contentClassification": {
+            "ageRestriction": "12",
+            "warnings": [
+                "NICAM_WARNING_VIOLENCE",
+                "NICAM_WARNING_FEAR",
+                "NICAM_WARNING_PROFANITY"
+            ]
+        },
+        "season": {
+            "guid": "fbaee230-016b-42ea-b7ba-fe3d010c51e1",
+            "slug": "seizoen-1",
+            "seasonKey": "1"
+        },
+        "series": {
+            "guid": "9585447f-af0f-4b80-b39c-c4940e87091d",
+            "slug": "penoza",
+            "title": "PENOZA",
+            "type": "timeless_series"
+        },
+        "restrictions": [
+            {
+                "available": {
+                    "from": 1785430800,
+                    "till": 2008706400
+                },
+                "isStreamReady": true,
+                "isDownloadable": false,
+                "subscriptionType": "premium",
+                "region": "NLALL"
+            }
+        ],
+        "firstBroadcastDate": 1501709700
+    }
+]

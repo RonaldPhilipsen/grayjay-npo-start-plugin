@@ -1,0 +1,69 @@
+{
+    "guid": "9fa8e89e-fbd6-401c-a942-7ed8b9b1b1de",
+    "title": "Rampvlucht - documentaire",
+    "slug": "rampvlucht-documentaire",
+    "productId": "KN_1729249",
+    "programKey": "1",
+    "synopsis": {
+        "brief": "De waarheidsvinders rondom de Bijlmerramp geven ons inzichten voor het heden. Waarom kunnen zij het boek nog altijd niet sluiten?",
+        "short": "Na de Bijlmerramp werden burgers niet gehoord en ontbrak waarheidsvinding. De waarheidsvinders van toen blikken terug en vooruit. Waarom kunnen ze het boek dertig jaar na dato nog altijd niet sluiten?",
+        "long": "De Bijlmerramp legde dertig jaar geleden bloot dat de overheid slecht naar haar burgers luistert en ze niet vertrouwt. Pas zeven jaar na de ramp werden zij gehoord tijdens een parlementaire enquête. Lange tijd bleef er onduidelijkheid over de lading, die mogelijk tot gezondheidsklachten leidde. De waarheidsvinding moest van burgers, politici en journalisten komen. Aan de hand van interviews en archiefbeelden blikken we terug, met als achterliggende vraag: Wat hebben we geleerd? Met journalisten Vincent Dekker en Joost Oranje, oud-politici Rob Oudkerk en Rob van Gijzel, dominee Otto Ruff en nabestaande mevrouw Batista en haar zoon Ramon."
+    },
+    "durationInSeconds": 3319,
+    "publishedDateTime": 1665001200,
+    "isRepeat": null,
+    "isLive": null,
+    "images": [
+        {
+            "guid": "dfad0a01-425d-4a71-bca3-32ffaa994738",
+            "url": "https://assets-start.npo.nl/resources/2023/09/27/06acc2ef-caaa-446a-ae48-900b140c0038.jpg",
+            "description": "Rampvlucht documentaire",
+            "origin": "RESOURCE",
+            "mimeType": "image/jpeg",
+            "role": "default"
+        }
+    ],
+    "broadcasters": [
+        {
+            "guid": "bdc44f09-8c28-4d76-ba8c-5342095fc6dc",
+            "name": "KRO-NCRV"
+        }
+    ],
+    "genres": [
+        {
+            "guid": "1a797e08-9902-4e82-a8ee-f703189de317",
+            "name": "Documentaire",
+            "type": "primary"
+        }
+    ],
+    "contentClassification": {
+        "ageRestriction": "12",
+        "warnings": [
+            "NICAM_WARNING_FEAR"
+        ]
+    },
+    "season": {
+        "guid": "1340057e-c876-49d9-845a-7baa025096f0",
+        "slug": "seizoen-1",
+        "seasonKey": "1"
+    },
+    "series": {
+        "guid": "d59cee01-7db2-4c67-8265-6b82bc69ceb4",
+        "slug": "rampvlucht-documentaire",
+        "title": "Rampvlucht - documentaire",
+        "type": "timeless_series"
+    },
+    "restrictions": [
+        {
+            "available": {
+                "from": 1665043200,
+                "till": 2138306400
+            },
+            "isStreamReady": true,
+            "isDownloadable": false,
+            "subscriptionType": "free",
+            "region": "WR"
+        }
+    ],
+    "firstBroadcastDate": 1665001200
+}

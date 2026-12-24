@@ -1,0 +1,78 @@
+{
+    "guid": "889950f6-d1d7-4d4a-b345-bdbd12e391a0",
+    "title": "Secrets in Amsterdam",
+    "slug": "secrets-in-amsterdam",
+    "productId": "POW_05479595",
+    "programKey": "3",
+    "synopsis": {
+        "brief": null,
+        "short": "Een wetenschapper wordt dood aangetroffen. Van der Valk en zijn team moeten erachter zien te komen wat het motief was en wat het verband is met miljardair Freddie Klink.",
+        "long": "Een wetenschapper wordt dood aangetroffen. Hij lijkt te zijn vermoord door een professional. Van der Valk en zijn team moeten erachter zien te komen wat het motief was en wat het verband is met miljardair Freddie Klink. Ondertussen proberen ze ook Hendrik zover te krijgen dat hij zich laat onderzoeken."
+    },
+    "durationInSeconds": 5407,
+    "publishedDateTime": 1749840000,
+    "isRepeat": null,
+    "isLive": null,
+    "images": [
+        {
+            "guid": "3a135611-e6d2-4be3-b9e8-c00da2e7782a",
+            "url": "https://assets-start.npo.nl/resources/2025/04/29/7acda15c-d347-4272-a9dd-c9fcc21872ba.jpg",
+            "description": "Een wetenschapper wordt dood aangetroffen. Van der Valk en zijn team moeten erachter zien te komen wat het motief was en wat het verband is met miljardair Freddie Klink.",
+            "origin": "RESOURCE",
+            "mimeType": "image/jpeg",
+            "role": "default"
+        }
+    ],
+    "broadcasters": [
+        {
+            "guid": "bdc44f09-8c28-4d76-ba8c-5342095fc6dc",
+            "name": "KRO-NCRV"
+        }
+    ],
+    "genres": [
+        {
+            "guid": "af149a31-5200-4041-9ae5-163283d0dc9a",
+            "name": "Serie",
+            "type": "primary",
+            "secondaries": [
+                {
+                    "guid": "c559adc1-dfce-4aa9-857c-49162e214cc6",
+                    "name": "Detective",
+                    "type": "secondary"
+                }
+            ]
+        }
+    ],
+    "contentClassification": {
+        "ageRestriction": "12",
+        "warnings": [
+            "NICAM_WARNING_VIOLENCE",
+            "NICAM_WARNING_FEAR",
+            "NICAM_WARNING_PROFANITY"
+        ]
+    },
+    "season": {
+        "guid": "ad0dc6c5-92c0-4367-aa0d-a4fde93edb82",
+        "slug": "seizoen-4",
+        "seasonKey": "4"
+    },
+    "series": {
+        "guid": "c6ed1a8d-01f4-4f65-8f29-0f98d5141a4a",
+        "slug": "detective-van-der-valk",
+        "title": "Detective Van der Valk",
+        "type": "timeless_series"
+    },
+    "restrictions": [
+        {
+            "available": {
+                "from": 1749888000,
+                "till": 1814392800
+            },
+            "isStreamReady": true,
+            "isDownloadable": false,
+            "subscriptionType": "premium",
+            "region": "NLALL"
+        }
+    ],
+    "firstBroadcastDate": 1749840000
+}

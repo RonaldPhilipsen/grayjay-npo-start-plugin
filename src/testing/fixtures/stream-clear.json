@@ -1,0 +1,4 @@
+{
+    "stream": { "streamURL": "https://stream.test/dash.mpd", "streamProfile": "dash", "drm": null, "isLiveStream": true },
+    "assets": { "subtitles": null, "preroll": null }
+}

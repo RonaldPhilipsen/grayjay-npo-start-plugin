@@ -1,0 +1,7 @@
+.private/
+build/
+node_modules/
+.env
+tmp_private_key.pem
+temp_config.json
+.superpowers/

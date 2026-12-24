@@ -1,0 +1,50 @@
+[
+    {
+        "guid": "fbaee230-016b-42ea-b7ba-fe3d010c51e1",
+        "seasonKey": "1",
+        "slug": "seizoen-1",
+        "synopsis": "Na de dood van haar man Frans en de arrestatie van broer Irwan moet Carmen van Walraven noodgedwongen De Winkel gaan leiden. De Winkel is de overkoepelende naam voor alle illegale zaken van het drietal Frans van Walraven, Irwan de Rue en Steven Bruesink. Carmen rekent af met schuldeisers en weet de moordenaar van haar man te achterhalen.",
+        "images": [],
+        "label": null,
+        "contentClassification": {
+            "ageRestriction": "12",
+            "warnings": [
+                "NICAM_WARNING_VIOLENCE",
+                "NICAM_WARNING_FEAR",
+                "NICAM_WARNING_PROFANITY"
+            ]
+        }
+    },
+    {
+        "guid": "245304b1-3643-4035-a470-d7e86deb76b8",
+        "seasonKey": "2",
+        "slug": "seizoen-2",
+        "synopsis": "Carmen brengt een bezoek aan de gevangenis waar haar broer Irwan vastzit. Ze hoopt antwoorden te krijgen wie er achter de moord op Frans kan zitten. Irwan vermoedt dat Christian Schiller ermee te maken heeft en waarschuwt Carmen dat ze moet oppassen. Om niet alles te verliezen dat hij in die jaren heeft opgebouwd, wil hij dat zijn zus tijdelijk de leiding van De Winkel op zich neemt, maar Carmen weigert. Ze heeft al genoeg te stellen met de kinderen: Boris is zwaar getraumatiseerd en lijdt aan nachtmerries en Natalie begint tegen haar moeder in opstand te komen. Net als justitie beslag laat leggen op het huis én alle bankrekeningen duikt er een schuldeiser op, die Carmen met een mes op de keel bedreigt. Hij zegt twee ton van Frans tegoed te hebben. Als haar afperser de druk opvoert, roept ze de hulp in van haar vader. Steven Breusink komt in acute financiële problemen als Schiller hem een boete oplegt, zolang de coke nog niet bij hem terug is. Hij probeert via Carmen bij het geld van De Winkel te komen, maar omdat ze hem niet meer vertrouwt wil ze hem niet helpen.",
+        "images": [],
+        "label": null,
+        "contentClassification": {
+            "ageRestriction": "12",
+            "warnings": [
+                "NICAM_WARNING_VIOLENCE",
+                "NICAM_WARNING_FEAR",
+                "NICAM_WARNING_DRUGS"
+            ]
+        }
+    },
+    {
+        "guid": "828e4ced-1829-448f-a14f-6b480f6934df",
+        "seasonKey": "3",
+        "slug": "seizoen-3",
+        "synopsis": "Carmen brengt een bezoek aan de gevangenis waar haar broer Irwan vastzit. Ze hoopt antwoorden te krijgen wie er achter de moord op Frans kan zitten. Irwan vermoedt dat Christian Schiller ermee te maken heeft en waarschuwt Carmen dat ze moet oppassen. Om niet alles te verliezen dat hij in die jaren heeft opgebouwd, wil hij dat zijn zus tijdelijk de leiding van De Winkel op zich neemt, maar Carmen weigert. Ze heeft al genoeg te stellen met de kinderen: Boris is zwaar getraumatiseerd en lijdt aan nachtmerries en Natalie begint tegen haar moeder in opstand te komen. Net als justitie beslag laat leggen op het huis én alle bankrekeningen duikt er een schuldeiser op, die Carmen met een mes op de keel bedreigt. Hij zegt twee ton van Frans tegoed te hebben. Als haar afperser de druk opvoert, roept ze de hulp in van haar vader. Steven Breusink komt in acute financiële problemen als Schiller hem een boete oplegt, zolang de coke nog niet bij hem terug is. Hij probeert via Carmen bij het geld van De Winkel te komen, maar omdat ze hem niet meer vertrouwt wil ze hem niet helpen.",
+        "images": [],
+        "label": null,
+        "contentClassification": {
+            "ageRestriction": "12",
+            "warnings": [
+                "NICAM_WARNING_VIOLENCE",
+                "NICAM_WARNING_FEAR",
+                "NICAM_WARNING_PROFANITY"
+            ]
+        }
+    }
+]

@@ -1,0 +1,62 @@
+{
+    "guid": "9585447f-af0f-4b80-b39c-c4940e87091d",
+    "productId": "KN_1691991",
+    "title": "PENOZA",
+    "slug": "penoza",
+    "synopsis": "Misdaadserie die zich afspeelt in de Nederlandse onderwereld.",
+    "type": "timeless_series",
+    "images": [
+        {
+            "guid": "d343cddb-88bc-44e1-b77b-742ebd882c2d",
+            "url": "https://assets-start.npo.nl/resources/2024/06/12/9a4b908e-e35e-4772-afc9-f9816adaa6e9.jpg",
+            "description": "PENOZA-1-1",
+            "origin": "RESOURCE",
+            "mimeType": "image/jpeg",
+            "role": "collection_item"
+        },
+        {
+            "guid": "9433341a-9483-46b5-bcae-070af5e0f792",
+            "url": "https://assets-start.npo.nl/resources/2025/02/19/5ee4619e-c6d3-493a-a643-8eb5bbea2a06.png",
+            "description": "Title treatment logo Penoza",
+            "origin": "RESOURCE",
+            "mimeType": "image/png",
+            "role": "title"
+        },
+        {
+            "guid": "73883b54-34a3-41a6-a16a-5742c168e70e",
+            "url": "https://assets-start.npo.nl/resources/2024/05/29/e19eab12-93d0-4dfc-aea2-f827dd1a516d.jpg",
+            "description": "PENOZA",
+            "origin": "RESOURCE",
+            "mimeType": "image/jpeg",
+            "role": "default"
+        }
+    ],
+    "genres": [
+        {
+            "guid": "af149a31-5200-4041-9ae5-163283d0dc9a",
+            "name": "Serie",
+            "type": "primary",
+            "secondaries": [
+                {
+                    "guid": "a36d1fda-4007-48a6-99ea-343d0885a67b",
+                    "name": "Drama",
+                    "type": "secondary"
+                }
+            ]
+        }
+    ],
+    "broadcasters": [
+        {
+            "guid": "bdc44f09-8c28-4d76-ba8c-5342095fc6dc",
+            "name": "KRO-NCRV"
+        }
+    ],
+    "contentClassification": {
+        "ageRestriction": "16",
+        "warnings": [
+            "NICAM_WARNING_VIOLENCE",
+            "NICAM_WARNING_FEAR",
+            "NICAM_WARNING_PROFANITY"
+        ]
+    }
+}
