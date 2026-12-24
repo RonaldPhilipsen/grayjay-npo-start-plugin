@@ -1,0 +1,143 @@
+# Grayjay NPO Start plugin
+
+This plugin shows NPO Start in Grayjay. Grayjay is an app that collects videos from many sources. NPO Start is the video service of the Dutch public broadcasters. This is not a plugin of NPO.
+
+## What the plugin does
+
+- The home feed shows the programme rows and the live rows of the NPO Start home page.
+- Each series is a channel, so you can subscribe to it. Each season is a playlist.
+- Search finds episodes and series.
+- The channel "NPO Live" holds the live channels. To find it, search for "npo live" and choose the tab Creators.
+- A link of `npo.nl/start` opens in the plugin when you paste it in the search box. Grayjay Desktop does this only for videos and live channels, not for series.
+- Videos have the subtitles that NPO supplies.
+- Free programmes play without a login. With a login, NPO Plus programmes play if your subscription includes them. The description of a programme shows how far you watched.
+
+A title that ends in "(NPO Plus)" needs a subscription.
+
+## Limits
+
+- Grayjay Desktop 29 cannot play the live channels NPO 1, NPO 2, NPO 3, NPO 1 Extra, NPO 2 Extra and NPO Politiek en Nieuws. The cause is a fault in Grayjay Desktop. These channels play on Android. The regional channels play on both.
+- Most videos have copy protection (Widevine). The player of Grayjay gets the licence from NPO. The plugin does not remove the protection.
+- The plugin does not send your progress to NPO.
+- A search gives one page of results, with 50 episodes at most.
+- The plugin does not play the advertisement that NPO puts before a video.
+- NPO does not document its service. If NPO changes it, the plugin can stop working.
+
+## Install the plugin
+
+The address of the plugin exists after the first release:
+
+```
+https://git.rphilipsen.nl/ronald245/grayjay-npo-start-plugin/raw/branch/release/NpoConfig.json
+```
+
+1. In Grayjay, open the screen Sources.
+2. Add a source with its address. On Desktop, choose "Install Source".
+3. Paste the address of the plugin, and install the plugin.
+4. If the source is off, turn it on with its switch.
+
+## Sign in
+
+1. In Grayjay, open Sources and choose NPO Start.
+2. Choose Login. Grayjay opens the login page of NPO.
+3. Sign in on that page. The window closes when the login is complete.
+
+You enter your password on the page of NPO. The plugin does not see it. Grayjay keeps the session cookies of `npo.nl`, and the plugin sends them only to `npo.nl`.
+
+If the message "Your NPO login expired. Sign in again." shows, do these steps again. Free programmes continue to play.
+
+## Build the plugin
+
+Before you build, install [mise](https://mise.jdx.dev). mise is a program that installs the tools of a project. You also need `openssl` and `jq` to sign the plugin.
+
+1. Run `mise install` in the main folder. This command installs Node.js, aube, oxlint and oxfmt in the versions that `mise.toml` names. aube is the package manager of this project.
+2. Install the dependencies with `aube ci`.
+3. Run `aube run build`.
+
+The build writes `NpoConfig.json`, `NpoScript-<version>.js` and `NpoIcon.png` to the folder `build`. Each version of the script has its own name, so a new configuration never points to an old script. The file `SCRIPT_NAME` holds the name. The three files must stay in one folder, because the configuration names the other two with a relative address.
+
+To try the plugin on your own network, run `aube run dev`. This command builds the plugin, serves its files on port 8080 and shows the address. To use another port, set the variable `PORT`.
+
+## Make a signing key
+
+Grayjay verifies the signature of a plugin. You must sign the plugin with your own key.
+
+1. Run this command to make a key.
+
+```
+openssl genrsa 2048 | base64 -w 0
+```
+
+2. Save the output in a safe place. Never put it in the repository.
+3. Export the output as the environment variable `SIGNING_PRIVATE_KEY`.
+4. Build the plugin.
+5. Run `sh sign.sh "build/$(cat build/SCRIPT_NAME)" build/NpoConfig.json`.
+
+The last command adds the signature and the public key to the file `build/NpoConfig.json`.
+
+## Publish a release
+
+A push to the `main` branch starts the workflow `.forgejo/workflows/release.yml`.
+
+1. [semVersie](https://github.com/RonaldPhilipsen/semVersie) reads the titles of the merged pull requests. The titles must use [Conventional Commits](https://www.conventionalcommits.org). A `feat` title gives a new minor version. A `fix` title gives a new patch version. Other types, such as `chore` or `docs`, give no release.
+2. If there is a new version, the workflow builds and signs the plugin files. Grayjay needs a whole number as the version, so the build calculates major × 1000000 + minor × 1000 + patch.
+3. The workflow makes a release with the plugin files and puts them on the branch `release`. The install address points to that branch.
+4. If the variable `PLUGIN_S3_URI` is set, a second job uploads the files to an S3-compatible bucket.
+
+The workflow needs the secrets `SIGNING_PRIVATE_KEY`, `COSIGN_PRIVATE_KEY` and `COSIGN_PASSWORD`.
+
+For the optional upload, set these values too:
+
+- `PLUGIN_S3_URI`: the bucket and the folder, with a slash at the end, for example `my-bucket/npo/plugin/`.
+- `S3_ENDPOINT`: the address of the S3 server, for example `https://s3.example.org`.
+- `S3_REGION`: optional. The default is `us-east-1`.
+- The secrets `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY`.
+
+The upload job needs a runner with the label `site-runner`.
+
+## Check the signatures
+
+The workflow signs the plugin files with [cosign](https://docs.sigstore.dev/cosign/). To check them, download the plugin files, `SHA256SUMS`, `SHA256SUMS.cosign.bundle` and `cosign.pub` into one folder. Then run these commands in that folder:
+
+```
+cosign verify-blob --key cosign.pub --bundle SHA256SUMS.cosign.bundle SHA256SUMS
+sha256sum -c SHA256SUMS
+```
+
+The first command must print `Verified OK`. The second command must print `OK` for each file.
+
+To make a key pair for the workflow, run `cosign generate-key-pair`. Put the content of `cosign.key` in the secret `COSIGN_PRIVATE_KEY` and its password in `COSIGN_PASSWORD`. Put `cosign.pub` in the main folder of the repository. If the secret key does not match that file, the workflow stops. Never put the private key in the repository.
+
+## Run the tests
+
+Run these commands before you commit. The check workflow runs them too.
+
+```
+aube run test
+aube run lint
+aube run typecheck
+aube run format:check
+```
+
+The tests use saved replies of NPO in `src/testing/fixtures`. They never call NPO.
+
+## Manual test
+
+The automatic tests do not run the plugin in Grayjay. Before each release, do this test on Android and on Grayjay Desktop.
+
+1. Install the plugin. Make sure that the home feed shows videos.
+2. Play a free programme for 30 seconds. Make sure that the picture, the sound and the subtitles work.
+3. Play a programme with "(NPO Plus)" in its title. Without a login, the message must name NPO Plus.
+4. Sign in. Play the same programme.
+5. Search for an episode and for a series. Open the series, load a second page, and subscribe to it.
+6. Open a season playlist. Make sure that it starts with the first episode.
+7. Search for "npo live", and open the channel "NPO Live". Play RTV Noord. Make sure that it starts at the live point. On Android, also play NPO 1.
+8. Paste the link of a video of `npo.nl/start` in the search box. Make sure that the video opens.
+9. Restart Grayjay after more than one hour. Make sure that the NPO Plus programme still plays.
+10. Choose Logout. Make sure that a free programme still plays.
+
+If a step fails, write down the platform and the step.
+
+## Icon
+
+The file `assets/NpoIcon.png` was made for this plugin. It is not a logo of NPO.
