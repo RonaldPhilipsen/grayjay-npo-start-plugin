@@ -229,24 +229,27 @@ jobs:
             echo "$TAG on GitHub is '$SHA', expected '$GITHUB_SHA'."
             exit 1
           fi
-          # A second run uses the release of the first run and adds only the files that it does not have.
-          CODE=$(gh_api -o release.json -w '%{http_code}' "$API/releases/tags/$TAG")
-          if [ "$CODE" = 404 ]; then
-            jq -n '{tag_name: env.TAG, name: env.TAG, body: env.NOTES}' |
+          # GitHub can refuse every change to a public release, so the files go into a draft, and the last step makes it public.
+          # A second run uses the draft of the first run and adds only the files that it does not have.
+          gh_api --fail-with-body -o releases.json "$API/releases?per_page=100"
+          jq 'map(select(.tag_name == env.TAG)) | first // empty' releases.json > release.json
+          if [ ! -s release.json ]; then
+            jq -n '{tag_name: env.TAG, name: env.TAG, body: env.NOTES, draft: true}' |
               gh_api --fail-with-body -o release.json --data @- "$API/releases"
-          elif [ "$CODE" != 200 ]; then
-            echo "Cannot read the release $TAG on GitHub (HTTP $CODE)."
-            exit 1
           fi
           UPLOAD=$(jq -r '.upload_url | sub("{.*"; "")' release.json)
           for file in plugin/*; do
             name=$(basename "$file")
-            if jq -e --arg f "$name" 'any(.assets[]?; .name == $f)' release.json >/dev/null; then
+            if jq -e --arg f "$name" 'any(.assets[]?; .name == $f and .state == "uploaded")' release.json >/dev/null; then
               echo "The release already has $name."
               continue
             fi
-            gh_api --fail-with-body -o /dev/null -H "Content-Type: application/octet-stream" --data-binary "@$file" "$UPLOAD?name=$name"
+            gh_api --fail-with-body -o reply.json -H "Content-Type: application/octet-stream" --data-binary "@$file" "$UPLOAD?name=$name" ||
+              { jq -r '.message' reply.json; exit 1; }
           done
+          if jq -e '.draft' release.json >/dev/null; then
+            gh_api --fail-with-body -o /dev/null -X PATCH --data '{"draft": false}' "$API/releases/$(jq -r '.id' release.json)"
+          fi
           echo "Copied $TAG to GitHub."
 
   # Uploads the plugin files to an S3 bucket, so that users need no access to the git

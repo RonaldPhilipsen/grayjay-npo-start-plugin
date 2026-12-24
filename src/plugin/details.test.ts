@@ -43,12 +43,21 @@ test("a live channel is live", () => {
     expect(value.live).toBe(value.video.videoSources[0])
     expect(stub.requests[0]?.url).toContain("livestream?slug=npo1")
 })
-test("only a protected live channel on Desktop has the chapter that jumps to the live point", () => {
-    type WithChapters = { getContentChapters?: () => unknown[] }
-    const chaptersOf = (url: string) => (contentDetails(url) as unknown as WithChapters).getContentChapters?.()
+test("a live channel on Desktop has one chapter that Grayjay skips once", () => {
+    const LIVE = "https://npo.nl/start/live/npo1"
+    const chaptersOf = (url: string) => (source as NpoSource).getContentChapters!(url)
     start()
-    expect(chaptersOf("https://npo.nl/start/live/npo1")).toHaveLength(1)
-    expect(chaptersOf(VIDEO)).toBeUndefined()
+    const [chapter, ...others] = chaptersOf(LIVE)
+    expect(others).toEqual([])
+    expect(chapter).toMatchObject({ name: "Live", type: Type.Chapter.SKIPONCE })
+    // The positions of protected channels are clock times. Other channels count from zero, and already start at the live point.
+    const now = Date.now() / 1000
+    expect(chapter!.timeStart).toBeLessThan(now - 4 * 3600)
+    expect(chapter!.timeStart).toBeGreaterThan(48 * 3600)
+    expect(chapter!.timeEnd).toBeGreaterThan(now + 30 * 24 * 3600)
+    expect(chaptersOf(VIDEO)).toEqual([])
+    installStub({ platform: "android" })
+    expect(chaptersOf(LIVE)).toEqual([])
 })
 test("a Plus programme that NPO refuses names NPO Plus", () => {
     installStub({ routes: { ...streamRoutes({ code: 412, body: "x" }), [domainRoute("program-detail")]: ok(programPlus) } })

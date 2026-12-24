@@ -6,7 +6,7 @@ import type { Access } from "./mapping.ts"
 
 const STREAM_LINK = "https://prod.npoplayer.nl/stream-link"
 
-export type Playable = { source: DashSource | HLSSource; subtitles: ISubtitleSource[]; chapters?: IChapter[] }
+export type Playable = { source: DashSource | HLSSource; subtitles: ISubtitleSource[] }
 
 type StreamReply = {
     stream?: { streamURL: string; drmType?: string | null; drm?: { licenseUrl?: string | null } | null }
@@ -43,19 +43,7 @@ function streamOf(token: string, profileName: "dash" | "hls", access: Access): S
     }
 }
 
-const isDesktop = (): boolean => (bridge as NpoBridge).buildPlatform !== "android"
-
-/**
- * Desktop starts live DASH at the oldest point of the window, 3 hours ago for NPO 1.
- * Grayjay skips this chapter once, and its player does not seek past the live point.
- * The chapter ends in a year, because Desktop keeps the chapters of a link for as long as it runs.
- */
-const jumpToLive = (): IChapter => ({
-    name: "Live",
-    type: Type.Chapter.SKIPONCE,
-    timeStart: 0,
-    timeEnd: Math.floor(Date.now() / 1000) + 365 * 24 * 3600,
-})
+export const isDesktop = (): boolean => (bridge as NpoBridge).buildPlatform !== "android"
 
 /**
  * Desktop 29 removes the XML declaration of a manifest but keeps the comment after it, and then its player cannot read the text.
@@ -83,7 +71,7 @@ export function playableOf(productId: string, duration: number, access: Access, 
     if (licenseUri !== null) {
         const definition: NpoDashWidevineSourceDef = { ...fields, licenseUri }
         const source = new DashWidevineSource(definition as IDashWidevineSourceDef)
-        if (live && isDesktop()) return { source: withReadableManifest(source, url), subtitles, chapters: [jumpToLive()] }
+        if (live && isDesktop()) return { source: withReadableManifest(source, url), subtitles }
         return { source, subtitles }
     }
     if (live && isDesktop()) {

@@ -5,7 +5,7 @@ import { progressLine } from "./account.ts"
 import { domain } from "./api.ts"
 import { parseLink } from "./links.ts"
 import { accessNow, liveFields, videoFields } from "./mapping.ts"
-import { playableOf } from "./sources.ts"
+import { isDesktop, playableOf } from "./sources.ts"
 
 export function contentDetails(url: string): PlatformVideoDetails {
     const link = parseLink(url)
@@ -29,8 +29,8 @@ function programDetails(slug: string): PlatformVideoDetails {
 
 function liveDetails(slug: string): PlatformVideoDetails {
     const live = domain<Livestream>("livestream", { slug })
-    const { source, subtitles, chapters } = playableOf(live.productId, 0, "free", true)
-    const details = new PlatformVideoDetails({
+    const { source, subtitles } = playableOf(live.productId, 0, "free", true)
+    return new PlatformVideoDetails({
         ...liveFields(live),
         description: "",
         video: new VideoSourceDescriptor([source]),
@@ -38,5 +38,17 @@ function liveDetails(slug: string): PlatformVideoDetails {
         rating: new RatingLikes(0),
         subtitles,
     })
-    return chapters ? Object.assign(details, { getContentChapters: () => chapters }) : details
+}
+
+/**
+ * Desktop starts a protected live channel at the oldest point of the window, 3 hours ago for NPO 1.
+ * Grayjay skips this chapter once, and its player does not seek past the live point.
+ * The times are clock times, as the positions of these channels are. The other channels count from zero, so the chapter does not touch them.
+ * The chapter ends in a year, because Desktop keeps the chapters of a link for as long as it runs.
+ */
+export function contentChapters(url: string): IChapter[] {
+    if (!isDesktop() || parseLink(url)?.kind !== "live") return []
+    const now = Math.floor(Date.now() / 1000)
+    const year = 365 * 24 * 3600
+    return [{ name: "Live", type: Type.Chapter.SKIPONCE, timeStart: now - year, timeEnd: now + year }]
 }

@@ -2,7 +2,7 @@
 // It only sets the functions of `source`. The modules in `plugin/` do the work.
 
 import { partyId } from "./plugin/api.ts"
-import { contentDetails } from "./plugin/details.ts"
+import { contentChapters, contentDetails } from "./plugin/details.ts"
 import { homeFeed } from "./plugin/home.ts"
 import { parseLink } from "./plugin/links.ts"
 import { searchSeries, searchVideos } from "./plugin/search.ts"
@@ -34,6 +34,8 @@ source.isContentDetailsUrl = (url) => {
     return kind === "video" || kind === "live"
 }
 source.getContentDetails = contentDetails
+// Desktop 25 asks for chapters only here, not at the video.
+;(source as NpoSource).getContentChapters = contentChapters
 
 source.isChannelUrl = (url) => {
     const kind = parseLink(url)?.kind

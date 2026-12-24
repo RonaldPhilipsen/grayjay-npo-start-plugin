@@ -11,3 +11,6 @@ type NpoBridge = typeof bridge & { readonly buildPlatform?: string; toast(messag
 type NpoRequestModifier = {
     modifyRequest(url: string, headers: Record<string, string>): { url: string; headers: Record<string, string>; options?: { impersonateTarget: string } }
 }
+
+/** `source` with the function that the package lacks. */
+type NpoSource = typeof source & { getContentChapters?: (url: string) => IChapter[] }

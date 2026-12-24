@@ -1,4 +1,4 @@
-import { expect, test, vi } from "vitest"
+import { expect, test } from "vitest"
 import { fixture, MANIFEST, ok, streamRoutes } from "../testing/helpers.ts"
 import { installStub } from "../testing/stub.ts"
 import { playableOf } from "./sources.ts"
@@ -32,13 +32,10 @@ type WithModifier = { url: string; getRequestModifier?: () => { modifyRequest(ur
 /** The source, with the parts that the type package lacks. */
 const sourceOf = (productId: string, live: boolean) => playableOf(productId, 0, "free", live).source as unknown as WithModifier
 
-test("a protected live channel on Desktop jumps once to the live point", () => {
-    vi.useFakeTimers({ now: 1_800_000_000_000 })
+test("a protected live channel on Desktop uses Widevine without a warning", () => {
     const stub = start("desktop")
-    const { source, chapters } = playableOf("LI_2", 0, "free", true)
-    vi.useRealTimers()
+    const { source } = playableOf("LI_2", 0, "free", true)
     expect(source).toBeInstanceOf(DashWidevineSource)
-    expect(chapters).toEqual([{ name: "Live", type: Type.Chapter.SKIPONCE, timeStart: 0, timeEnd: 1_831_536_000 }])
     expect(stub.toasts).toEqual([])
 })
 test("Desktop gets the live manifest without the comment before its root element", () => {
