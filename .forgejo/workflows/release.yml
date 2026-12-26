@@ -198,7 +198,7 @@ jobs:
       TAG: ${{ needs.version.outputs.tag }}
     steps:
       - name: Get the plugin files
-        uses: actions/download-artifact@v3.0.2
+        uses: actions/download-artifact@v3.1.0
         with:
           name: plugin
           path: plugin
@@ -267,7 +267,7 @@ jobs:
       PLUGIN_S3_URI: ${{ vars.PLUGIN_S3_URI }}
     steps:
       - name: Get the plugin files
-        uses: actions/download-artifact@v3.0.2
+        uses: actions/download-artifact@v3.1.0
         with:
           name: plugin
           path: plugin
