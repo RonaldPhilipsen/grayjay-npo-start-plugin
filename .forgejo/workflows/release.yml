@@ -178,7 +178,7 @@ jobs:
           git -c "http.extraheader=$AUTH" push --quiet --force "$REPO_URL" release:release
 
       - name: Keep the plugin files as an artifact
-        uses: actions/upload-artifact@v3.2.1
+        uses: actions/upload-artifact@v3.2.2
         with:
           name: plugin
           path: |
