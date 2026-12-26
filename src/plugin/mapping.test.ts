@@ -13,10 +13,20 @@ test.each([
     [undefined, "none"],
 ])("accessOf %#", (list, access) => expect(accessOf(list, 500)).toBe(access))
 
-test("a Plus programme has a suffix", () => expect(view(toVideo(programPlus)).name).toBe("Secrets in Amsterdam (NPO Plus)"))
+test("a Plus programme has a suffix", () => expect(view(toVideo(programPlus)).name).toBe("Afl. 3: Secrets in Amsterdam (NPO Plus)"))
 test("an item without restrictions has no suffix", () => {
     const { restrictions: _, ...item } = programPlus
-    expect(view(toVideo(item)).name).toBe("Secrets in Amsterdam")
+    expect(view(toVideo(item)).name).toBe("Afl. 3: Secrets in Amsterdam")
+})
+test.each([
+    ["15", "Afl. 15: Title"],
+    [null, "Title"],
+    [undefined, "Title"],
+    ["", "Title"],
+    ["26_10", "Title"],
+])("the episode number %j gives the name %j", (programKey, name) => {
+    const { restrictions: _, ...item } = program
+    expect(view(toVideo({ ...item, title: "Title", programKey })).name).toBe(name)
 })
 test("a programme links to its series", () => {
     const mapped = view(toVideo(program))

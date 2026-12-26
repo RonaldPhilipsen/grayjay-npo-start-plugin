@@ -2,7 +2,7 @@
 
 import type { Collection, Program, Series } from "../types.ts"
 import { domain, partyId } from "./api.ts"
-import { toChannel, toVideo } from "./mapping.ts"
+import { toChannel, toSeriesPlaylist, toVideo } from "./mapping.ts"
 import { liveChannel } from "./series.ts"
 
 function find<T>(searchType: "broadcasts" | "series", text: string): T[] {
@@ -25,3 +25,5 @@ export function searchSeries(query: string): ChannelPager {
     const live = /\b(?:npo|live)\b/i.test(query) ? [liveChannel()] : []
     return new ChannelPager([...live, ...find<Series>("series", query).map(toChannel)], false)
 }
+
+export const searchPlaylists = (query: string): PlaylistPager => new PlaylistPager(find<Series>("series", query).map(toSeriesPlaylist), false)

@@ -5,8 +5,8 @@ import { partyId } from "./plugin/api.ts"
 import { contentChapters, contentDetails } from "./plugin/details.ts"
 import { homeFeed } from "./plugin/home.ts"
 import { parseLink } from "./plugin/links.ts"
-import { searchSeries, searchVideos } from "./plugin/search.ts"
-import { channelContents, channelOf, channelPlaylists, seasonPlaylist } from "./plugin/series.ts"
+import { searchPlaylists, searchSeries, searchVideos } from "./plugin/search.ts"
+import { channelContents, channelOf, channelPlaylists, playlistOf } from "./plugin/series.ts"
 import { resetState, state } from "./plugin/state.ts"
 
 source.enable = (_config, settings, savedState) => {
@@ -28,6 +28,7 @@ source.getSearchCapabilities = () => new ResultCapabilities([Type.Feed.Videos], 
 source.searchSuggestions = () => []
 source.search = (query) => searchVideos(query)
 source.searchChannels = searchSeries
+source.searchPlaylists = searchPlaylists
 
 source.isContentDetailsUrl = (url) => {
     const kind = parseLink(url)?.kind
@@ -46,5 +47,8 @@ source.getChannelCapabilities = () => new ResultCapabilities([Type.Feed.Videos],
 source.getChannelContents = (url) => channelContents(url)
 source.getChannelPlaylists = channelPlaylists
 
-source.isPlaylistUrl = (url) => parseLink(url)?.kind === "season"
-source.getPlaylist = seasonPlaylist
+source.isPlaylistUrl = (url) => {
+    const kind = parseLink(url)?.kind
+    return kind === "season" || kind === "seriesPlaylist"
+}
+source.getPlaylist = playlistOf

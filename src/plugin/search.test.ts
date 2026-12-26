@@ -2,7 +2,7 @@ import { beforeEach, expect, test } from "vitest"
 import { domainRoute, ok, program, programPlus, series, view } from "../testing/helpers.ts"
 import { installStub } from "../testing/stub.ts"
 import "../NpoScript.ts"
-import { searchSeries, searchVideos } from "./search.ts"
+import { searchPlaylists, searchSeries, searchVideos } from "./search.ts"
 
 let stub: ReturnType<typeof installStub>
 function start(loggedIn: boolean, items?: unknown) {
@@ -27,6 +27,13 @@ test("series search gives channels", () => {
     expect(view(channel).url).toBe("https://npo.nl/start/serie/penoza")
     expect(lastUrl()).toContain("searchType=series&searchQuery=penoza&")
 })
+test("playlist search gives each series as one playlist", () => {
+    const [playlist] = searchPlaylists("penoza").results
+    expect(playlist).toBeInstanceOf(PlatformPlaylist)
+    expect(view(playlist)).toMatchObject({ name: "PENOZA", url: "https://npo.nl/start/serie/penoza#playlist" })
+    expect(stub.requests).toHaveLength(1)
+    expect(lastUrl()).toContain("searchType=series&searchQuery=penoza&")
+})
 test("a search without results is empty", () => {
     start(false, null)
     expect(searchVideos("zzz").results).toEqual([])
@@ -36,9 +43,10 @@ test("a blank search makes no request", () => {
     expect(searchSeries("").results).toEqual([])
     expect(stub.requests).toEqual([])
 })
-test("the script offers both searches", () => {
+test("the script offers all searches", () => {
     expect(source.search!("penoza", null, null, null).results).toHaveLength(2)
     expect(source.searchChannels!("penoza").results).toHaveLength(1)
+    expect(source.searchPlaylists!("penoza").results).toHaveLength(1)
     expect(source.getSearchCapabilities!()).toBeInstanceOf(ResultCapabilities)
 })
 test.each(["npo", "NPO 1", "live", "npo live"])("a series search for %j starts with the live channels", (query) => {

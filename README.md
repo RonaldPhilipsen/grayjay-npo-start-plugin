@@ -4,9 +4,10 @@ This plugin shows NPO Start in Grayjay. Grayjay is an app that collects videos f
 
 ## What the plugin does
 
-- The home feed shows the programme rows and the live rows of the NPO Start home page.
-- Each series is a channel, so you can subscribe to it. Each season is a playlist.
-- Search finds episodes and series.
+- The home feed shows the programme rows, the series rows and the live rows of the NPO Start home page.
+- Each series is a channel, so you can subscribe to it. Each season is a playlist, and the whole series is a playlist too.
+- Search finds episodes and series. The tab Playlists gives each series as one playlist.
+- The title of an episode starts with its number, for example "Afl. 15".
 - The channel "NPO Live" holds the live channels. To find it, search for "npo live" and choose the tab Creators.
 - A link of `npo.nl/start` opens in the plugin when you paste it in the search box. Grayjay Desktop does this only for videos and live channels, not for series.
 - Videos have the subtitles that NPO supplies.
@@ -133,7 +134,7 @@ The automatic tests do not run the plugin in Grayjay. Before each release, do th
 3. Play a programme with "(NPO Plus)" in its title. Without a login, the message must name NPO Plus.
 4. Sign in. Play the same programme.
 5. Search for an episode and for a series. Open the series, load a second page, and subscribe to it.
-6. Open a season playlist. Make sure that it starts with the first episode.
+6. Search for a series and choose the tab Playlists. Open the series. Make sure that it starts with the first episode and that the titles show the episode numbers.
 7. Search for "npo live", and open the channel "NPO Live". Play RTV Noord and NPO 1. Make sure that each one starts at the live point.
 8. Paste the link of a video of `npo.nl/start` in the search box. Make sure that the video opens.
 9. Restart Grayjay after more than one hour. Make sure that the NPO Plus programme still plays.

@@ -23,7 +23,7 @@ const start = (item: Program = program) =>
 test("a programme has a source, subtitles and its long text", () => {
     start()
     const value = details(VIDEO)
-    expect(value).toMatchObject({ name: "Rampvlucht - documentaire", isLive: false, description: program.synopsis?.long })
+    expect(value).toMatchObject({ name: "Afl. 1: Rampvlucht - documentaire", isLive: false, description: program.synopsis?.long })
     expect(value.video.videoSources).toHaveLength(1)
     expect(value.subtitles).toHaveLength(1)
     expect(value.live).toBeUndefined()
