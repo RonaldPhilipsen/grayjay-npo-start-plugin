@@ -12,5 +12,8 @@ type NpoRequestModifier = {
     modifyRequest(url: string, headers: Record<string, string>): { url: string; headers: Record<string, string>; options?: { impersonateTarget: string } }
 }
 
-/** `source` with the function that the package lacks. */
-type NpoSource = typeof source & { getContentChapters?: (url: string) => IChapter[] }
+/** `source` with the functions that the package lacks. */
+type NpoSource = typeof source & { getContentChapters?: (url: string) => IChapter[]; getUserHistory?: () => VideoPager }
+
+/** A video definition with the watch progress: a position in seconds and a Unix time. */
+type NpoHistoryVideoDef = IPlatformVideoDef & { readonly playbackTime: number; readonly playbackDate: number }

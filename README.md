@@ -12,6 +12,7 @@ This plugin shows NPO Start in Grayjay. Grayjay is an app that collects videos f
 - A link of `npo.nl/start` opens in the plugin when you paste it in the search box. Grayjay Desktop does this only for videos and live channels, not for series.
 - Videos have the subtitles that NPO supplies.
 - Free programmes play without a login. With a login, NPO Plus programmes play if your subscription includes them. The description of a programme shows how far you watched.
+- With a login, Grayjay can import your progress from NPO when it starts. A programme then resumes where you stopped on the website or in the app of NPO. To use this, turn on "Sync Remote History" in the Grayjay settings of the source.
 
 A title that ends in "(NPO Plus)" needs a subscription.
 
@@ -20,6 +21,7 @@ A title that ends in "(NPO Plus)" needs a subscription.
 - Grayjay Desktop has no working rewind for the protected live channels (NPO 1, NPO 2, NPO 3, NPO 1 Extra, NPO 2 Extra, NPO Politiek en Nieuws). A click in the progress bar goes to the oldest point, 3 hours back on NPO 1. To go back to the live point, press the right arrow key.
 - Most videos have copy protection (Widevine). The player of Grayjay gets the licence from NPO. The plugin does not remove the protection.
 - The plugin does not send your progress to NPO.
+- The import does not move a position back. NPO gives no dates, so the Grayjay history shows the time of the import.
 - A search gives one page of results, with 50 episodes at most.
 - The plugin does not play the advertisement that NPO puts before a video.
 - NPO does not document its service. If NPO changes it, the plugin can stop working.

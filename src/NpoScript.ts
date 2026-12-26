@@ -3,6 +3,7 @@
 
 import { partyId } from "./plugin/api.ts"
 import { contentChapters, contentDetails } from "./plugin/details.ts"
+import { userHistory } from "./plugin/history.ts"
 import { homeFeed } from "./plugin/home.ts"
 import { parseLink } from "./plugin/links.ts"
 import { searchPlaylists, searchSeries, searchVideos } from "./plugin/search.ts"
@@ -22,6 +23,7 @@ source.enable = (_config, settings, savedState) => {
 source.saveState = () => JSON.stringify({ partyId: partyId() })
 
 source.getHome = homeFeed
+;(source as NpoSource).getUserHistory = userHistory
 
 source.getSearchCapabilities = () => new ResultCapabilities([Type.Feed.Videos], [], [])
 // Android calls this without a test that it exists.

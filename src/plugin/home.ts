@@ -8,9 +8,10 @@ import { toLiveVideo, toSeriesPlaylist, toVideo } from "./mapping.ts"
 type Item = Program | Livestream | (Series & { productId: string })
 type Row = { collectionId: string; type: string }
 
-function itemsOf(row: Row): Item[] {
+/** The items of one collection, for the active profile. */
+export function itemsOf<T = Item>(row: Row): T[] {
     const query = { collectionId: row.collectionId, collectionType: row.type, partyId: partyId(), ...profileQuery() }
-    return domain<Collection<Item>>("recommendation-collection", query).items ?? []
+    return domain<Collection<T>>("recommendation-collection", query).items ?? []
 }
 
 /** One row of the home page per page. A row that fails, or that adds nothing, is passed over. */
