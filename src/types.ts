@@ -22,6 +22,8 @@ export type Program = {
     title: string
     slug: string
     productId: string
+    /** The episode number in the season. A film has none. */
+    programKey?: string | null | undefined
     durationInSeconds?: number | null
     firstBroadcastDate?: number | null
     publishedDateTime?: number | null

@@ -3,7 +3,7 @@
 import type { Livestream, Program, Season, Series } from "../types.ts"
 import { domain } from "./api.ts"
 import { LIVE_CHANNEL_URL, parseLink } from "./links.ts"
-import { idOf, playlistFields, toChannel, toLiveVideo, toPlaylist, toVideo } from "./mapping.ts"
+import { idOf, playlistFields, seriesPlaylistFields, toChannel, toLiveVideo, toPlaylist, toVideo } from "./mapping.ts"
 
 const NEWEST = "-firstBroadcastDate"
 const NOT_A_SERIES = "This link is not a series of NPO Start."
@@ -103,6 +103,43 @@ export function channelPlaylists(url: string): PlaylistPager {
     )
 }
 
+/** The episodes of a series from the first to the last, one season per page. */
+class SeriesPlaylistPager extends VideoPager {
+    private readonly series: Series
+    private readonly seasons: Season[]
+
+    constructor(series: Series) {
+        super([], true)
+        this.series = series
+        this.seasons = seasonsOf(series).toReversed()
+        this.nextPage()
+    }
+
+    override nextPage(): this {
+        this.results = []
+        while (this.results.length === 0 && this.seasons[0] !== undefined) {
+            // The season leaves the list after it loaded, so that a failed season can load again.
+            this.results = firstToLast(this.series, this.seasons[0])
+            this.seasons.shift()
+        }
+        this.hasMore = this.seasons.length > 0
+        return this
+    }
+}
+
+const firstToLast = (series: Series, season: Season): PlatformVideo[] =>
+    episodesOf(season)
+        .toReversed()
+        .map((program) => toVideo(program, series))
+
+/** The playlist of a link: a whole series or one season. */
+export function playlistOf(url: string): PlatformPlaylistDetails {
+    const link = parseLink(url)
+    if (link?.kind !== "seriesPlaylist") return seasonPlaylist(url)
+    const series = domain<Series>("series-detail", { slug: link.slug })
+    return new PlatformPlaylistDetails({ ...seriesPlaylistFields(series), contents: new SeriesPlaylistPager(series) })
+}
+
 /** A season as a playlist, from its first episode to its last. */
 export function seasonPlaylist(url: string): PlatformPlaylistDetails {
     const link = parseLink(url)
@@ -110,8 +147,6 @@ export function seasonPlaylist(url: string): PlatformPlaylistDetails {
     const series = domain<Series>("series-detail", { slug: link.slug })
     const season = seasonsOf(series).find((entry) => entry.slug === link.season)
     if (!season) throw new UnavailableException("NPO Start did not find this season.")
-    const videos = episodesOf(season)
-        .toReversed()
-        .map((program) => toVideo(program, series))
+    const videos = firstToLast(series, season)
     return new PlatformPlaylistDetails({ ...playlistFields(series, season), videoCount: videos.length, contents: new VideoPager(videos, false) })
 }

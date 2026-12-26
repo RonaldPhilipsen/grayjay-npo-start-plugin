@@ -28,7 +28,7 @@ const asked = (stub: ReturnType<typeof installStub>, name: string) =>
     stub.requests.flatMap(({ url }) => (url.includes("/recommendation-collection?") ? [new URL(url).searchParams.get(name)] : []))
 const slugs = (pager: { results: unknown[] }) => pager.results.map((entry) => view(entry).url.split("/").at(-1))
 
-test("home uses programme and live rows only", () => {
+test("home uses programme, live and series rows only", () => {
     const stub = start([
         { id: "s", type: "SERIES", items: ["x"] },
         { id: "p1", type: "PROGRAM", items: ["a"] },
@@ -36,13 +36,15 @@ test("home uses programme and live rows only", () => {
         { id: "l1", type: "LIVESTREAM", items: ["npo1"] },
     ])
     const pager = homeFeed()
-    expect(slugs(pager)).toEqual(["a"])
+    expect(pager.results[0]).toBeInstanceOf(PlatformPlaylist)
+    expect(view(pager.results[0])).toMatchObject({ name: "x", url: "https://npo.nl/start/serie/x#playlist" })
     expect(pager.hasMorePagers()).toBe(true)
+    expect(slugs(pager.nextPage())).toEqual(["a"])
     pager.nextPage()
     expect(view(pager.results[0])).toMatchObject({ url: "https://npo.nl/start/live/npo1", isLive: true })
     expect(pager.hasMore).toBe(false)
-    expect(asked(stub, "collectionId")).toEqual(["p1", "l1"])
-    expect(asked(stub, "collectionType")).toEqual(["PROGRAM", "LIVESTREAM"])
+    expect(asked(stub, "collectionId")).toEqual(["s", "p1", "l1"])
+    expect(asked(stub, "collectionType")).toEqual(["SERIES", "PROGRAM", "LIVESTREAM"])
     expect(new Set(asked(stub, "partyId"))).toEqual(new Set([partyId()]))
 })
 test("home passes over a row that fails or is empty", () => {
