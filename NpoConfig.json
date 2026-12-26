@@ -1,0 +1,45 @@
+{
+  "name": "NPO Start",
+  "description": "Shows NPO Start in Grayjay.",
+  "author": "Ronald Philipsen",
+  "authorUrl": "https://git.rphilipsen.nl/ronald245/grayjay-npo-start-plugin",
+  "platformUrl": "https://npo.nl/start",
+  "scriptUrl": "./NpoScript-3000.js",
+  "iconUrl": "./NpoIcon.png",
+  "version": 3000,
+  "id": "a8df1940-a865-4e51-9c9c-eec55de608ac",
+  "scriptSignature": "QoZ2j5t63sfDcmYFj4BGZlvD9LOABIOIQqJMyq3iiPfgGcdxG73fcnVQDUq28NGiCVqccGk8PFoNccab10QZ2kn/7fjAgxrN0E46pBQaDLbSTRY/g1HeUUIVcmU+CwcCo/etyZgfuZx9V6UIYG9IewAUtf5EqgZfe3NvGlMEivvxtOhpfSd5iL9P4oZDCzYOKUviEhHeCa9p+khRo7SfNdc+5LN3LnfqE2aVZ/7Hs4Hyp6SdUC+PgPNGeWsQNJrc/lEj/8nikhJrQOPzBMwcPL8IvQ0IamBH8HYU2RY7CuYkivmP0e5I4oOkKheOW3FyxUYXZ6GQb6oVdN5Hl7V7mw==",
+  "scriptPublicKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuRGHFSVR80w0xnNpIM9UiNCU4Y8T6rHTza9hCJ9LlJe69mRiJGypGz+MjubvLceyrpNlAgcQoP441KUBu9V75TIVBkU32FkH6Cm76FQTKZGF8cBvhRH3TvVFOJSVYpPF4acc/20j48RoEFAhSz0Wxx2qKuXNmlRrYBrgvvq+9FNjyy2Q9aOURQ3t454b+1E+ZJePqw6t6hD9hXK/5ar6QPvYRWMWY4wGv05WNRx4vr8UwbOypbON1y0Ftk+U6MHKKwFbqJDtOj4y+CF/O3BhunICBhEERLVYyWMyGCkjM4yR9Jn6ZjYD8xzdszVCNPDd1zdcooxwkMhmCogbZBtiLwIDAQAB",
+  "packages": [
+    "Http"
+  ],
+  "allowEval": false,
+  "allowUrls": [
+    "npo.nl",
+    "prod.npoplayer.nl",
+    "cdn.npoplayer.nl",
+    ".npox.nl"
+  ],
+  "authentication": {
+    "loginUrl": "https://npo.nl/start/auth/inloggen?callbackUrl=https%3A%2F%2Fnpo.nl%2Fstart%2Flive%3Fgrayjay%3D1",
+    "completionUrl": "https://npo.nl/start/api/domain/user-profiles?*",
+    "allowedDomains": [
+      "npo.nl"
+    ],
+    "cookiesToFind": [
+      "__Secure-next-auth.callback-url"
+    ],
+    "cookiesExclOthers": false
+  },
+  "authenticationDesktop": {
+    "loginUrl": "https://npo.nl/start/auth/inloggen?callbackUrl=https%3A%2F%2Fnpo.nl%2Fstart%2Flive%3Fgrayjay%3D1",
+    "completionUrl": "https://npo.nl/start/api/domain/user-profiles?*",
+    "allowedDomains": [
+      "npo.nl"
+    ],
+    "cookiesToFind": [
+      "__Secure-next-auth.callback-url"
+    ],
+    "cookiesExclOthers": false
+  }
+}
