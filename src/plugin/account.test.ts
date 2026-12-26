@@ -88,7 +88,7 @@ test.each([401, 403])("content that refuses the expired login (%i) is read witho
         },
     })
     expect(homeFeed().results.length).toBeGreaterThan(0)
-    expect(view(contentDetails("https://npo.nl/start/afspelen/rampvlucht-documentaire")).name).toBe(program.title)
+    expect(view(contentDetails("https://npo.nl/start/afspelen/rampvlucht-documentaire")).name).toBe("Afl. 1: " + program.title)
     expect(stub.toasts).toEqual([EXPIRED])
 })
 test("a refusal with and without the login does not end the login", () => {

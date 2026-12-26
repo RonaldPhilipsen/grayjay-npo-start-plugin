@@ -2,7 +2,7 @@
 
 import type { Livestream, NpoImage, Program, Restriction, Season, Series, SeriesRef } from "../types.ts"
 import { NPO } from "./api.ts"
-import { LIVE_CHANNEL_URL, liveUrl, seasonUrl, seriesUrl, videoUrl } from "./links.ts"
+import { LIVE_CHANNEL_URL, liveUrl, seasonUrl, seriesPlaylistUrl, seriesUrl, videoUrl } from "./links.ts"
 
 export const PLATFORM = "NPO Start"
 export type Access = "free" | "premium" | "none"
@@ -49,13 +49,16 @@ function authorOf(series: SeriesRef | null | undefined): PlatformAuthorLink {
     return new PlatformAuthorLink(idOf(series.guid), series.title, seriesUrl(series.slug), imageOf(series.images))
 }
 
+/** The title with the episode number before it, because Grayjay has no field for the number and cuts long titles at the end. */
+const titleOf = ({ programKey, title }: Program): string => (/^\d+$/.test(programKey ?? "") ? "Afl. " + programKey + ": " : "") + title
+
 /** The fields that a programme has in a list and in its details. `series` is for lists that leave it out. */
 export function videoFields(program: Program, series?: SeriesRef): IPlatformVideoDef {
     const now = nowSeconds()
     const url = videoUrl(program.slug)
     return {
         id: idOf(program.productId),
-        name: program.title + (accessOf(program.restrictions, now) === "premium" ? " (NPO Plus)" : ""),
+        name: titleOf(program) + (accessOf(program.restrictions, now) === "premium" ? " (NPO Plus)" : ""),
         thumbnails: thumbnailsOf(program.images),
         author: authorOf(program.series ?? series),
         datetime: dateOf(program, now),
@@ -114,3 +117,18 @@ export function playlistFields(series: Series, season: Season): IPlatformPlaylis
 }
 
 export const toPlaylist = (series: Series, season: Season): PlatformPlaylist => new PlatformPlaylist(playlistFields(series, season))
+
+/** The fields that a whole series has as a playlist. */
+export function seriesPlaylistFields(series: SeriesRef): IPlatformPlaylistDef {
+    return {
+        id: idOf(series.guid),
+        name: series.title,
+        author: authorOf(series),
+        datetime: 0,
+        url: seriesPlaylistUrl(series.slug),
+        thumbnail: imageOf(series.images),
+        videoCount: -1,
+    }
+}
+
+export const toSeriesPlaylist = (series: SeriesRef): PlatformPlaylist => new PlatformPlaylist(seriesPlaylistFields(series))

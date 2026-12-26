@@ -4,7 +4,7 @@ import { installStub, type Route } from "../testing/stub.ts"
 import type { Program, Season } from "../types.ts"
 import "../NpoScript.ts"
 import { LIVE_CHANNEL_URL } from "./links.ts"
-import { channelContents, channelOf, channelPlaylists, newestFirst, seasonPlaylist } from "./series.ts"
+import { channelContents, channelOf, channelPlaylists, newestFirst, playlistOf, seasonPlaylist } from "./series.ts"
 
 const SERIES = "https://npo.nl/start/serie/s"
 const ref = { guid: "series-1", slug: "s", title: "S", type: "timeless_series" }
@@ -81,6 +81,18 @@ test("a season playlist plays from the first episode", () => {
     expect(slugs(playlist.contents)).toEqual(["first", "second"])
     expect(view(playlist)).toMatchObject({ name: "S: Seizoen 1", videoCount: 2 })
 })
+test("a series playlist has all seasons, from the first episode of the first season", () => {
+    start([], { "2": ["d", "c"], "3": [], "1": ["b", "a"], "4": ["e"] })
+    const playlist = playlistOf(SERIES + "#playlist")
+    expect(view(playlist)).toMatchObject({ name: "S", url: SERIES + "#playlist" })
+    expect(slugs(playlist.contents)).toEqual(["a", "b"])
+    expect(slugs(playlist.contents.nextPage())).toEqual(["c", "d"])
+    expect(slugs(playlist.contents.nextPage())).toEqual(["e"])
+    expect(playlist.contents.hasMorePagers()).toBe(false)
+})
+test("a season link still opens the playlist of that season", () => {
+    expect(view(playlistOf(SERIES + "/afleveringen/seizoen-1")).name).toBe("S: Seizoen 1")
+})
 test("a season that does not exist gives a clear message", () => {
     expect(() => seasonPlaylist(SERIES + "/afleveringen/seizoen-9")).toThrow("NPO Start did not find this season.")
 })
@@ -95,6 +107,8 @@ test("the script knows channel and playlist links", () => {
     expect(source.isChannelUrl!(SERIES + "/afleveringen/seizoen-1")).toBe(false)
     expect(source.isPlaylistUrl!(SERIES + "/afleveringen/seizoen-1")).toBe(true)
     expect(source.isPlaylistUrl!(SERIES)).toBe(false)
+    expect(source.isPlaylistUrl!(SERIES + "#playlist")).toBe(true)
+    expect(source.isChannelUrl!(SERIES + "#playlist")).toBe(false)
     expect(() => channelOf("https://npo.nl/start/afspelen/a")).toThrow("This link is not a series of NPO Start.")
 })
 test("episodes follow their broadcast date, because NPO sorts by episode number", () => {

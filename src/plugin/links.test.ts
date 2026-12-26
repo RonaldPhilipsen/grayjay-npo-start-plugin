@@ -1,5 +1,5 @@
 import { expect, test } from "vitest"
-import { LIVE_CHANNEL_URL, liveUrl, parseLink, seasonUrl, seriesUrl, videoUrl } from "./links.ts"
+import { LIVE_CHANNEL_URL, liveUrl, parseLink, seasonUrl, seriesPlaylistUrl, seriesUrl, videoUrl } from "./links.ts"
 
 test.each([
     ["https://npo.nl/start/afspelen/a_1", { kind: "video", slug: "a_1" }],
@@ -22,6 +22,7 @@ test("the plugin reads its own links", () => {
     expect(parseLink(videoUrl("a"))).toEqual({ kind: "video", slug: "a" })
     expect(parseLink(liveUrl("a"))).toEqual({ kind: "live", slug: "a" })
     expect(parseLink(seriesUrl("a"))).toEqual({ kind: "series", slug: "a" })
+    expect(parseLink(seriesPlaylistUrl("a"))).toEqual({ kind: "seriesPlaylist", slug: "a" })
     expect(parseLink(seasonUrl("a", "b"))).toEqual({ kind: "season", slug: "a", season: "b" })
     expect(parseLink(LIVE_CHANNEL_URL)).toEqual({ kind: "liveChannel" })
 })

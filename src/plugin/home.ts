@@ -1,19 +1,20 @@
-// The home feed: the programme rows and the live rows of the NPO Start home page.
+// The home feed: the programme rows, the series rows and the live rows of the NPO Start home page.
 
-import type { Collection, Livestream, Program } from "../types.ts"
+import type { Collection, Livestream, Program, Series } from "../types.ts"
 import { profileQuery } from "./account.ts"
 import { domain, partyId } from "./api.ts"
-import { toLiveVideo, toVideo } from "./mapping.ts"
+import { toLiveVideo, toSeriesPlaylist, toVideo } from "./mapping.ts"
 
+type Item = Program | Livestream | (Series & { productId: string })
 type Row = { collectionId: string; type: string }
 
-function itemsOf(row: Row): (Program | Livestream)[] {
+function itemsOf(row: Row): Item[] {
     const query = { collectionId: row.collectionId, collectionType: row.type, partyId: partyId(), ...profileQuery() }
-    return domain<Collection<Program | Livestream>>("recommendation-collection", query).items ?? []
+    return domain<Collection<Item>>("recommendation-collection", query).items ?? []
 }
 
 /** One row of the home page per page. A row that fails, or that adds nothing, is passed over. */
-class HomePager extends VideoPager {
+class HomePager extends ContentPager {
     private readonly rows: Row[]
     private readonly known = new Set<string>()
 
@@ -25,7 +26,7 @@ class HomePager extends VideoPager {
         if (total > 0 && failures === total) throw new ScriptException("NPO Start could not load the home page.")
     }
 
-    /** Loads the next row that adds a video, and returns how many rows failed. */
+    /** Loads the next row that adds an item, and returns how many rows failed. */
     private load(): number {
         let failures = 0
         this.results = []
@@ -33,7 +34,7 @@ class HomePager extends VideoPager {
             const row = this.rows.shift()
             if (row === undefined) break
             try {
-                this.results = this.videosOf(row)
+                this.results = this.contentOf(row)
             } catch {
                 failures++
             }
@@ -42,10 +43,13 @@ class HomePager extends VideoPager {
         return failures
     }
 
-    private videosOf(row: Row): PlatformVideo[] {
+    private contentOf(row: Row): (PlatformVideo | PlatformPlaylist)[] {
         const added = itemsOf(row).filter((item) => !this.known.has(item.productId))
         for (const item of added) this.known.add(item.productId)
-        return added.map((item) => (row.type === "LIVESTREAM" ? toLiveVideo(item) : toVideo(item)))
+        return added.map((item) => {
+            if (row.type === "SERIES") return toSeriesPlaylist(item as Series)
+            return row.type === "LIVESTREAM" ? toLiveVideo(item) : toVideo(item as Program)
+        })
     }
 
     override nextPage(): this {
@@ -54,7 +58,7 @@ class HomePager extends VideoPager {
     }
 }
 
-export function homeFeed(): VideoPager {
+export function homeFeed(): ContentPager {
     const { collections } = domain<{ collections?: Row[] }>("recommendation-layout", { layoutId: "home", partyId: partyId(), ...profileQuery() })
-    return new HomePager((collections ?? []).filter(({ type }) => type === "PROGRAM" || type === "LIVESTREAM"))
+    return new HomePager((collections ?? []).filter(({ type }) => ["PROGRAM", "SERIES", "LIVESTREAM"].includes(type)))
 }
